@@ -148,7 +148,9 @@ export async function renderSearchResultsLazyImgChunked(data, reset = false, chu
           : `<div class="m-2 badge bg-danger">公開中</div>`;
       }
 
-      const thumbUrl = `./storage/photos/${encodeURIComponent(item.thumbnail_url)}`;
+      const thumbUrl = item.thumbnail_image_url
+        ? item.thumbnail_image_url
+        : `./storage/photos/${encodeURIComponent(item.thumbnail_url)}`;
       const title = escapeHtml(item.photo_title);
 
       return `

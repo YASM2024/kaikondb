@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaikon2\KaikondbSeeders;
+namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;

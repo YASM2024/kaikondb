@@ -1,0 +1,95 @@
+/* Simple: 白地に細い罫線だけの外枠 */
+
+.simple-body {
+    background: #f7f6f3;
+    color: #1c1c1c;
+    font-family: "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+.simple-body .container {
+    max-width: 1040px;
+}
+
+.simple-header {
+    background: #f7f6f3;
+    border-bottom: 1px solid #1c1c1c;
+}
+
+.simple-header .navbar {
+    background: #f7f6f3;
+}
+
+.simple-header .navbar-brand,
+.simple-header .nav-link,
+.simple-header .navbar-toggler {
+    color: #1c1c1c;
+}
+
+.simple-header .nav-link:hover,
+.simple-header .nav-link:focus,
+.simple-header .navbar-brand:hover {
+    color: #1c1c1c;
+    text-decoration: underline;
+}
+
+.simple-header .nav-item-border {
+    border-left: 1px solid #1c1c1c;
+}
+
+@media (max-width: 991.98px) {
+    .simple-header .nav-item-border {
+        border-left: none;
+    }
+}
+
+.simple-body main > hr {
+    display: none;
+}
+
+.simple-body .card,
+.simple-body .modal-content,
+.simple-body .dropdown-menu,
+.simple-body .form-control,
+.simple-body .form-select,
+.simple-body .btn {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.simple-body .card,
+.simple-body .modal-content {
+    background: #fff;
+    border: 1px solid #d9d4cc;
+}
+
+.simple-body .btn-primary {
+    --bs-btn-color: #f7f6f3;
+    --bs-btn-bg: #1c1c1c;
+    --bs-btn-border-color: #1c1c1c;
+    --bs-btn-hover-color: #f7f6f3;
+    --bs-btn-hover-bg: #3a3a3a;
+    --bs-btn-hover-border-color: #3a3a3a;
+    --bs-btn-active-bg: #000;
+    --bs-btn-active-border-color: #000;
+}
+
+.simple-body footer {
+    border-top: 1px solid #1c1c1c;
+}
+
+.simple-body #powered-by a {
+    color: #1c1c1c;
+}
+
+.simple-guest {
+    background: #f7f6f3;
+    color: #1c1c1c;
+    font-family: "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+.simple-guest .simple-guest-card {
+    background: #fff;
+    border: 1px solid #1c1c1c;
+    border-radius: 0;
+    box-shadow: none;
+}

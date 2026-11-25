@@ -2,7 +2,13 @@
 
 return [
 
-    // 'views_path' => __DIR__.'/../resources/views',
+    // 'views_path' => __DIR__.'/../resources/themes/default',
+
+    /**
+     * 画面テーマ。resources/themes と public/themes のフォルダ名。
+     * default / simple
+     */
+    'theme' => env('KAIKON_THEME', 'default'),
 
     'ProjectTitle' => [
         'ja' => env('APP_NAME', 'プロジェクト名'),

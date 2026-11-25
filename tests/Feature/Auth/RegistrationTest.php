@@ -1,5 +1,9 @@
 <?php
 
+beforeEach(function () {
+    config(['kaikon.TRUSTED_IPS' => ['127.0.0.1']]);
+});
+
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
@@ -16,4 +20,5 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+    expect((int) \App\Models\User::query()->where('email', 'test@example.com')->value('is_active'))->toBe(1);
 });

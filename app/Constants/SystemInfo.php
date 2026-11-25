@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Constants;
+
+class SystemInfo
+{
+
+    const VERSION = '12.5';
+    const RELEASED_AT = '2026-05-31';
+    const SERVICE_NAME = 'KAIKON-DB';
+    const WEBSITE = 'https://kai-kon.com';
+    /**
+     * Create a new class instance.
+     */
+    // public function __construct()
+    // {
+    //     //
+    // }
+}

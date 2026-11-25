@@ -1,21 +1,70 @@
 {
+    "$schema": "https://getcomposer.org/schema.json",
     "name": "kaikon2/kaikondb",
+    "type": "project",
     "description": "昆虫の文献管理・分布管理を中心とした情報システム",
-    "version": "12.5.0",
+    "keywords": ["kaikondb", "laravel"],
+    "license": "MIT",
     "authors": [{
         "name": "Yasuo Miyazaki"
     }],
+    "require": {
+        "php": "^8.2",
+        "ext-gd": "*",
+        "intervention/image": "^3.0",
+        "laravel/framework": "^12.0",
+        "laravel/tinker": "^2.10.1"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "laravel/pint": "^1.13",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "pestphp/pest": "^3.8",
+        "pestphp/pest-plugin-laravel": "^3.2",
+        "phpunit/phpunit": "^11.5.3"
+    },
     "autoload": {
         "psr-4": {
-            "Kaikon2\\Kaikondb\\": "src/",
-            "Kaikon2\\KaikondbSeeders\\": "database/seeders/"
-        }        
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
     },
     "extra": {
         "laravel": {
-            "providers": [
-                "Kaikon2\\Kaikondb\\KaikonServiceProvider"
-            ]
+            "dont-discover": []
         }
-    }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }

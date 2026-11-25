@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaikon2\KaikondbSeeders;
+namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Kaikon2\Kaikondb\Models\SectionMaintenance;
-use Kaikon2\Kaikondb\Support\SectionMaintenanceGate;
+use App\Models\SectionMaintenance;
+use App\Support\SectionMaintenanceGate;
 
 class KaikonSectionMaintenanceSeeder extends Seeder
 {

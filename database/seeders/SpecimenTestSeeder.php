@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaikon2\KaikondbSeeders;
+namespace Database\Seeders;
 
-use Kaikon2\Kaikondb\Models\License;
-use Kaikon2\Kaikondb\Models\Specimen;
-use Kaikon2\Kaikondb\Models\User;
+use App\Models\License;
+use App\Models\Specimen;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 

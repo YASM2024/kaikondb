@@ -1,6 +1,6 @@
 <?php
 
-use Kaikon2\Kaikondb\Models\User;
+use App\Models\User;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();

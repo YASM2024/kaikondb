@@ -1,27 +1,27 @@
 <?php
 
-use Kaikon2\Kaikondb\Http\Controllers\RecordController; 
-use Kaikon2\Kaikondb\Http\Controllers\PhotoController; 
-use Kaikon2\Kaikondb\Http\Controllers\ExpandedPageController; 
-use Kaikon2\Kaikondb\Http\Controllers\LiteratureController; 
-use Kaikon2\Kaikondb\Http\Controllers\SpecimenController; 
-use Kaikon2\Kaikondb\Http\Controllers\RecordedSpeciesController; 
-use Kaikon2\Kaikondb\Http\Controllers\SpeciesController; 
-use Kaikon2\Kaikondb\Http\Controllers\FamilyController;
-use Kaikon2\Kaikondb\Http\Controllers\TaxonController;
-use Kaikon2\Kaikondb\Http\Controllers\OrderController;
-use Kaikon2\Kaikondb\Http\Controllers\HomeController; 
-use Kaikon2\Kaikondb\Http\Controllers\UserController; 
-use Kaikon2\Kaikondb\Http\Controllers\MunicipalityController;
-use Kaikon2\Kaikondb\Http\Controllers\JournalController;
-use Kaikon2\Kaikondb\Http\Controllers\DocumentController;
-use Kaikon2\Kaikondb\Http\Controllers\AdminController;
-use Kaikon2\Kaikondb\Http\Controllers\HistoryController;
-use Kaikon2\Kaikondb\Http\Controllers\StatisticsController;
-use Kaikon2\Kaikondb\Http\Controllers\ConfigController;
-use Kaikon2\Kaikondb\Http\Controllers\LandmarkController;
-use Kaikon2\Kaikondb\Http\Controllers\LiteratureIoController;
-use Kaikon2\Kaikondb\Http\Controllers\SectionMaintenanceController;
+use App\Http\Controllers\RecordController; 
+use App\Http\Controllers\PhotoController; 
+use App\Http\Controllers\ExpandedPageController; 
+use App\Http\Controllers\LiteratureController; 
+use App\Http\Controllers\SpecimenController; 
+use App\Http\Controllers\RecordedSpeciesController; 
+use App\Http\Controllers\SpeciesController; 
+use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\TaxonController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\HomeController; 
+use App\Http\Controllers\UserController; 
+use App\Http\Controllers\MunicipalityController;
+use App\Http\Controllers\JournalController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\StatisticsController;
+use App\Http\Controllers\ConfigController;
+use App\Http\Controllers\LandmarkController;
+use App\Http\Controllers\LiteratureIoController;
+use App\Http\Controllers\SectionMaintenanceController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -97,6 +97,9 @@ Route::group(['middleware' => ['web']], function () {
             });
             Route::middleware('throttle:60,1')->group(function () {
                 Route::get('/photos/{id}/show',[PhotoController::class,'show'])->name('photo.show');
+                Route::get('/photos/media/{filename}', [PhotoController::class, 'media'])
+                    ->where('filename', '[A-Za-z0-9._-]+')
+                    ->name('photos.media');
                 Route::get('/users/{id}',[UserController::class,'showOpenProfile'])->name('showOpenProfile');
             });
         });
@@ -277,9 +280,6 @@ Route::group(['middleware' => ['web']], function () {
                 Route::middleware('sectionAvailable:inventory')->group(function () {
                     Route::get('/master/landmark/show', [LandmarkController::class, 'showMaster'])->name('landmarkMaster');
                     Route::get('/master/landmarks', [LandmarkController::class, 'all']);
-                    Route::post('/master/landmark/create', [LandmarkController::class, 'create'])->name('landmark.create');
-                    Route::post('/master/landmark/edit/{id}', [LandmarkController::class, 'edit'])->whereNumber('id')->name('landmark.edit');
-                    Route::post('/master/landmark/delete/{id}', [LandmarkController::class, 'delete'])->whereNumber('id')->name('landmark.delete');
                 });
             }
             Route::get('/master/journal/show',[JournalController::class,'showMaster'])->name('journalMaster');
@@ -354,6 +354,14 @@ Route::group(['middleware' => ['web']], function () {
 
             // 市町村マスタ（一覧API: Journalと同じ使い方）
             Route::get('/master/municipalities',[MunicipalityController::class,'all']);
+
+            if (config('kaikon.INVENTORY') == 1) {
+                Route::middleware('sectionAvailable:inventory')->group(function () {
+                    Route::post('/master/landmark/create', [LandmarkController::class, 'create'])->name('landmark.create');
+                    Route::post('/master/landmark/edit/{id}', [LandmarkController::class, 'edit'])->whereNumber('id')->name('landmark.edit');
+                    Route::post('/master/landmark/delete/{id}', [LandmarkController::class, 'delete'])->whereNumber('id')->name('landmark.delete');
+                });
+            }
         
             // ------------------- 運営情報管理 -------------------
                         
@@ -385,7 +393,7 @@ Route::group(['middleware' => ['web']], function () {
             // 設定値一覧
             Route::get('/admin/config', [ConfigController::class, 'index'])->name('admin.config');
 
-            // 分野別メンテナンス管理
+            // メンテナンス管理（アップデートと分野別メンテナンス）
             Route::get('/admin/section-maintenance', [SectionMaintenanceController::class, 'index'])
                 ->name('admin.section_maintenance');
             Route::post('/admin/section-maintenance', [SectionMaintenanceController::class, 'update'])

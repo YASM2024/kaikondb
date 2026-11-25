@@ -1,0 +1,58 @@
+@props([
+  'useChartjs' => false,
+])
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="light">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ $header ?? '' }}｜{{__('settings.ProjectTitle')}}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="shortcut icon" href="{{ url('/themes/default/assets/favicon.ico') }}">
+  <link rel="stylesheet" href="{{ url('/themes/default/css/bootstrap.min.css')}}">
+  <link rel="stylesheet" href="{{ url('/themes/default/css/highlight.css')}}">
+  <link rel="stylesheet" href="{{ url('/themes/default/css/bootstrap-icons.min.css')}}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  {{ $additionalStyles ?? '' }}
+
+  <link rel="stylesheet" href="{{ url('/themes/simple/css/theme.css') }}">
+
+@if ($useChartjs)
+  @once
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"
+      integrity="sha512-VMsZqo0ar06BMtg0tPsdgRADvl0kDHpTbugCBBrL55KmucH6hP9zWdLIWY//OTfMnzz6xWQRxQqsUFefwHuHyg=="
+      crossorigin="anonymous"></script>
+  @endonce
+@endif
+
+</head>
+
+<body class="simple-body">
+
+<x-kaikon::site-header />
+
+<main>
+{{ $slot }}
+</main>
+
+<x-kaikon::site-footer />
+
+<div id="powered-by" class="small">Powered by <a href="https://github.com/YASM2024/kaikondb/" target="_blank" rel="noopener noreferrer">KAIKON-DB</a></div>
+
+{{ $modal ?? '' }}
+
+  <script src="{{ url('/js/bootstrap.bundle.min.js')}}"></script>
+  <script src="{{ url('/js/highlight.min.js')}}"></script>
+  <script>hljs.highlightAll();</script>
+  <script>
+    window.CONFIG = Object.freeze({
+        baseUrl: "{{ config('app.url') }}"
+    });
+  </script>
+  {{ $scripts ?? '' }}
+
+</body>
+</html>

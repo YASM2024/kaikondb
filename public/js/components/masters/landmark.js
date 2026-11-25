@@ -9,6 +9,7 @@ import {
 } from "./utils.js";
 
 const georefBounds = globalThis.landmarkGeorefBounds ?? null;
+const canManageLandmarks = globalThis.landmarkCanManage === true;
 let mapPreviewTimer = null;
 
 const state = {
@@ -304,6 +305,7 @@ function renderLandmarks() {
         </td>
 
         <td class="px-3 py-2 text-end">
+          ${canManageLandmarks ? `
           <div class="actionIcons">
             <button
               type="button"
@@ -323,7 +325,7 @@ function renderLandmarks() {
               <i class="bi bi-trash"></i>
               <span class="actionLabel">削除</span>
             </button>
-          </div>
+          </div>` : ""}
         </td>
       </tr>
     `;
@@ -361,6 +363,8 @@ function bindRowActions() {
 }
 
 async function deleteLandmark(id) {
+  if (!canManageLandmarks) return;
+
   const item = state.landmarks.find(row => row.id === id);
   const label = item ? `（${item.label}）` : "";
   const ok = window.confirm(`この地点を削除しますか？${label}`);
@@ -440,6 +444,8 @@ function openEditModal(id) {
 }
 
 async function saveLandmark() {
+  if (!canManageLandmarks) return;
+
   const lat = Number(DOM.editLandmarkLat.value);
   const lon = Number(DOM.editLandmarkLon.value);
 
@@ -523,6 +529,8 @@ DOM.searchButton.addEventListener("click", () => {
 DOM.reloadButton.addEventListener("click", fetchLandmarks);
 
 DOM.addLandmarkButton.addEventListener("click", () => {
+  if (!canManageLandmarks) return;
+
   if (!landmarkCreateAndEditModal) {
     alert("Bootstrap の modal が利用できません。");
     return;
@@ -575,6 +583,10 @@ DOM.csvImportButton?.addEventListener("click", e => {
 DOM.csvImportInput?.addEventListener("click", e => {
   e.preventDefault();
 });
+
+if (!canManageLandmarks && DOM.addLandmarkButton) {
+  DOM.addLandmarkButton.hidden = true;
+}
 
 applyGeorefInputHints();
 bindMapPreviewInputs();

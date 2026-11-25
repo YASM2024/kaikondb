@@ -34,7 +34,7 @@ export function addModalEventListeners(){
             DOM.viewDataPlace.setAttribute('value', json.place);
             DOM.viewDataDate.setAttribute('value', json.date);
             DOM.viewDataMemo.setAttribute('value', json.memo);
-            DOM.photo_url.setAttribute('src', `./storage/photos/${json.url}`);
+            DOM.photo_url.setAttribute('src', json.image_url || `./storage/photos/${json.url}`);
             DOM.photoModal.setAttribute('code', json.id);
 
             if(window.authenticated){

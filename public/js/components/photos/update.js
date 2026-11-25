@@ -12,7 +12,7 @@ export function populateEditForm(data) {
     memo_editForm.value = data.memo;
 
     const previewElement = document.getElementById('photo_editForm');
-    previewElement.src = `${window.homeUrl}/storage/photos/${data.url}`;
+    previewElement.src = data.image_url || `${window.homeUrl}/storage/photos/${data.url}`;
 }
 export function handleEditSubmit() {
     const edit_submit = document.getElementById('edit_submit');

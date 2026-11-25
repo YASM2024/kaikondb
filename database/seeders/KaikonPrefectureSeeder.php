@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaikon2\KaikondbSeeders;
+namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Kaikon2\Kaikondb\Support\PrefectureMapConfig;
+use App\Support\PrefectureMapConfig;
 
 class KaikonPrefectureSeeder extends Seeder
 {
