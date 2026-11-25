@@ -9,6 +9,7 @@ class KaikonSeeder extends Seeder
     public function run()
     {
         $this->call(KaikonRoleSeeder::class);
+        $this->call(KaikonUserSeeder::class);
         $this->call(KaikonTagSeeder::class);
         $this->call(KaikonOrderSeeder::class);
         $this->call(KaikonFamilySeeder::class);
@@ -17,7 +18,6 @@ class KaikonSeeder extends Seeder
         $this->call(KaikonMunicipalitySeeder::class);
         $this->call(KaikonPrefectureSeeder::class);
         $this->call(KaikonLandmarkSeeder::class);
-        $this->call(KaikonProfileSeeder::class);
         $this->call(KaikonExpandedPageSeeder::class);
         $this->call(KaikonSectionMaintenanceSeeder::class);
         $this->call(KaikonLicenseSeeder::class);
