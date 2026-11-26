@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 33.740556,
+    "south": 32.714444,
+    "east": 132.177222,
+    "west": 130.824722
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 687.936,
+    "y": 144.609,
+    "width": 2294.192,
+    "height": 2063.061
+  },
+  "meta": {
+    "prefecture_id": 44,
+    "prefecture_en": "oita",
+    "map_file": "44_oita.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "姫島村 丸石鼻",
+      "south": "佐伯市 蒲江深島",
+      "east": "佐伯市 鶴見水ノ子島",
+      "west": "日田市 前津江町柚木"
+    },
+    "mapRect_source": "44_oita.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "44_oita_mesh3.json",
+      "code_range": {
+        "south": "49300655",
+        "north": "50324184"
+      }
+    }
+  }
+}

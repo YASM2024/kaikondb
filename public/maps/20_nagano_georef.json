@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 37.030278,
+    "south": 35.198611,
+    "east": 138.739444,
+    "west": 137.324722
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1089.259,
+    "y": 124.312,
+    "width": 1369.859,
+    "height": 2190.172
+  },
+  "meta": {
+    "prefecture_id": 20,
+    "prefecture_en": "nagano",
+    "map_file": "20_nagano.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "栄村 豊栄",
+      "south": "根羽村",
+      "east": "川上村 梓山大山付近",
+      "west": "王滝村 高森山"
+    },
+    "mapRect_source": "20_nagano.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "20_nagano_mesh3.json",
+      "code_range": {
+        "south": "52376235",
+        "north": "55384539"
+      }
+    }
+  }
+}

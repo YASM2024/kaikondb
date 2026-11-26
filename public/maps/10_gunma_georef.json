@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 37.058611,
+    "south": 35.985000,
+    "east": 139.669722,
+    "west": 138.396944
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 625.024,
+    "y": 76.407,
+    "width": 2251.499,
+    "height": 2346.249
+  },
+  "meta": {
+    "prefecture_id": 10,
+    "prefecture_en": "gunma",
+    "map_file": "10_gunma.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "みなかみ町 大水上山",
+      "south": "上野村 三国山",
+      "east": "板倉町 谷中湖",
+      "west": "嬬恋村 鳥居峠"
+    },
+    "mapRect_source": "10_gunma.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "10_gunma_mesh3.json",
+      "code_range": {
+        "south": "53387381",
+        "north": "55394573"
+      }
+    }
+  }
+}

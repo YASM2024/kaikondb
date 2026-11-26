@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.898333,
+    "south": 35.501389,
+    "east": 139.918611,
+    "west": 138.943056
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 275.109,
+    "y": 504.118,
+    "width": 2997.825,
+    "height": 1483.467
+  },
+  "meta": {
+    "prefecture_id": 13,
+    "prefecture_en": "tokyo",
+    "map_file": "13_tokyo.svg",
+    "bounds_source": "国土地理院 市区町村東西南北端点（世界測地系）。13_tokyo.svg は本州部のみのため、南鳥島・沖ノ鳥島・伊豆諸島は範囲に含めない",
+    "bounds_notes": {
+      "north": "奥多摩町 日原酉谷山付近",
+      "south": "町田市",
+      "east": "江戸川区",
+      "west": "奥多摩町 雲取山付近"
+    },
+    "mapRect_source": "13_tokyo.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "13_tokyo_mesh3.json",
+      "code_range": {
+        "south": "53382705",
+        "north": "53396773"
+      }
+    }
+  }
+}

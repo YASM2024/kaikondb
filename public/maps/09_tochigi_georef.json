@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 37.155000,
+    "south": 36.199722,
+    "east": 140.292500,
+    "west": 139.326389
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 780.478,
+    "y": 64.035,
+    "width": 1920.730,
+    "height": 2369.019
+  },
+  "meta": {
+    "prefecture_id": 9,
+    "prefecture_en": "tochigi",
+    "map_file": "09_tochigi.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "那須塩原市 板室",
+      "south": "栃木市 藤岡町渡良瀬川",
+      "east": "那珂川町 大那地尺杖山",
+      "west": "日光市 足尾町袈裟丸山付近"
+    },
+    "mapRect_source": "09_tochigi.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "09_tochigi_mesh3.json",
+      "code_range": {
+        "south": "54392236",
+        "north": "55405283"
+      }
+    }
+  }
+}

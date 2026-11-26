@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.257778,
+    "south": 33.722778,
+    "east": 136.990000,
+    "west": 135.853333
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1062.435,
+    "y": 132.720,
+    "width": 1367.479,
+    "height": 2234.890
+  },
+  "meta": {
+    "prefecture_id": 24,
+    "prefecture_en": "mie",
+    "map_file": "24_mie.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "いなべ市 北勢町川原",
+      "south": "紀宝町 北檜杖",
+      "east": "鳥羽市 神島",
+      "west": "熊野市 紀和町花井"
+    },
+    "mapRect_source": "24_mie.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "24_mie_mesh3.json",
+      "code_range": {
+        "south": "50354668",
+        "north": "52367709"
+      }
+    }
+  }
+}

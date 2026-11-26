@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 32.838889,
+    "south": 31.356389,
+    "east": 131.885833,
+    "west": 130.703333
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1018.356,
+    "y": 166.620,
+    "width": 1456.497,
+    "height": 2152.873
+  },
+  "meta": {
+    "prefecture_id": 45,
+    "prefecture_en": "miyazaki",
+    "map_file": "45_miyazaki.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "延岡市 北川町",
+      "south": "串間市 都井岬",
+      "east": "延岡市 北浦町宇土崎",
+      "west": "えびの市 昌明寺"
+    },
+    "mapRect_source": "45_miyazaki.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "45_miyazaki_mesh3.json",
+      "code_range": {
+        "south": "47300526",
+        "north": "49312700"
+      }
+    }
+  }
+}

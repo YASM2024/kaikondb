@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.645833,
+    "south": 34.573611,
+    "east": 139.176667,
+    "west": 137.474167
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 365.897,
+    "y": 173.616,
+    "width": 2827.248,
+    "height": 2161.173
+  },
+  "meta": {
+    "prefecture_id": 22,
+    "prefecture_en": "shizuoka",
+    "map_file": "22_shizuoka.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "静岡市葵区 間ノ岳",
+      "south": "下田市 神子元島",
+      "east": "熱海市 初島",
+      "west": "湖西市 太田"
+    },
+    "mapRect_source": "22_shizuoka.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "22_shizuoka_mesh3.json",
+      "code_range": {
+        "south": "51376387",
+        "north": "53393174"
+      }
+    }
+  }
+}

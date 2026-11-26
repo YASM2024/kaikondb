@@ -7,6 +7,7 @@ import { clearFamily , clearSpecies, resetFamilyList } from './selectors/common.
 import { initMunicipalities } from './municipalities/init.js';
 import { setupMunicipalityCheckboxBehavior } from './municipalities/behavior.js';
 import { setupRecordForm } from './form.js';
+import { setupLiteraturePicker } from './literaturePicker.js';
 
 function updateSelectorSeparators() {
   DOM.sepOrderFamily.hidden = DOM.selectFamily.hidden;
@@ -31,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   // フォーム設定
   setupRecordForm();
+  setupLiteraturePicker();
 });
 
 /* ---- イベント委譲 ---- */

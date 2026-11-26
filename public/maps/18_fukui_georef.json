@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 36.296667,
+    "south": 35.343333,
+    "east": 136.832222,
+    "west": 135.449444
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 489.774,
+    "y": 178.257,
+    "width": 2519.896,
+    "height": 2129.439
+  },
+  "meta": {
+    "prefecture_id": 18,
+    "prefecture_en": "fukui",
+    "map_file": "18_fukui.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "あわら市 浜坂",
+      "south": "おおい町 名田庄染ケ谷",
+      "east": "大野市 上半原",
+      "west": "高浜町 下"
+    },
+    "mapRect_source": "18_fukui.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "18_fukui_mesh3.json",
+      "code_range": {
+        "south": "53350315",
+        "north": "54363656"
+      }
+    }
+  }
+}

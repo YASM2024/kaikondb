@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 32.310556,
+    "south": 27.018611,
+    "east": 131.205556,
+    "west": 128.395278
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1041.121,
+    "y": 259.571,
+    "width": 1042.330,
+    "height": 2164.295
+  },
+  "meta": {
+    "prefecture_id": 46,
+    "prefecture_en": "kagoshima",
+    "map_file": "46_kagoshima.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "長島町 獅子島",
+      "south": "与論町 チヂ崎",
+      "east": "志布志市 内之倉",
+      "west": "与論町 兼母海岸"
+    },
+    "mapRect_source": "46_kagoshima.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "46_kagoshima_mesh3.json",
+      "code_range": {
+        "south": "40284321",
+        "north": "48313176"
+      }
+    }
+  }
+}

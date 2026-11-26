@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.672778,
+    "south": 35.128611,
+    "east": 139.796111,
+    "west": 138.915833
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 384.136,
+    "y": 208.889,
+    "width": 2814.727,
+    "height": 2023.745
+  },
+  "meta": {
+    "prefecture_id": 14,
+    "prefecture_en": "kanagawa",
+    "map_file": "14_kanagawa.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "相模原市緑区 生藤山",
+      "south": "三浦市 城ヶ島安房崎",
+      "east": "川崎市川崎区 浮島町",
+      "west": "山北町 三国山"
+    },
+    "mapRect_source": "14_kanagawa.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "14_kanagawa_mesh3.json",
+      "code_range": {
+        "south": "52385753",
+        "north": "53394603"
+      }
+    }
+  }
+}

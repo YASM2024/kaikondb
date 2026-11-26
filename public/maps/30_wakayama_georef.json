@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 34.384444,
+    "south": 33.432500,
+    "east": 136.013333,
+    "west": 134.998611
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 844.192,
+    "y": 208.814,
+    "width": 1838.040,
+    "height": 2078.286
+  },
+  "meta": {
+    "prefecture_id": 30,
+    "prefecture_en": "wakayama",
+    "map_file": "30_wakayama.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "橋本市 紀見峠",
+      "south": "串本町 潮岬",
+      "east": "北山村 七色ダム湖",
+      "west": "和歌山市 沖ノ島"
+    },
+    "mapRect_source": "30_wakayama.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "30_wakayama_mesh3.json",
+      "code_range": {
+        "south": "50341719",
+        "north": "51364061"
+      }
+    }
+  }
+}

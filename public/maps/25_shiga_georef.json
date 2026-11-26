@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.703611,
+    "south": 34.790833,
+    "east": 136.455278,
+    "west": 135.763889
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1089.689,
+    "y": 176.483,
+    "width": 1326.870,
+    "height": 2136.011
+  },
+  "meta": {
+    "prefecture_id": 25,
+    "prefecture_en": "shiga",
+    "map_file": "25_shiga.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "長浜市 余呉町中河内",
+      "south": "甲賀市 信楽町多羅尾",
+      "east": "東近江市 藤原岳の南",
+      "west": "高島市 朽木生杉"
+    },
+    "mapRect_source": "25_shiga.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "25_shiga_mesh3.json",
+      "code_range": {
+        "south": "52351641",
+        "north": "53364346"
+      }
+    }
+  }
+}

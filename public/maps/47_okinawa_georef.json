@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 27.095278,
+    "south": 26.074444,
+    "east": 128.335278,
+    "west": 126.707778
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 240.076,
+    "y": 178.797,
+    "width": 2945.580,
+    "height": 2068.323
+  },
+  "meta": {
+    "prefecture_id": 47,
+    "prefecture_en": "okinawa",
+    "map_file": "47_okinawa.svg",
+    "bounds_source": "国土地理院 市区町村東西南北端点（世界測地系）。47_okinawa.svg は沖縄本島・伊平屋島・久米島とその周辺まで。硫黄鳥島・北大東島・南大東島・宮古列島・八重山列島は範囲に含めない",
+    "bounds_notes": {
+      "north": "伊平屋村 伊平屋島",
+      "south": "糸満市 喜屋武岬",
+      "east": "国頭村",
+      "west": "久米島町 久米島"
+    },
+    "mapRect_source": "47_okinawa.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "47_okinawa_mesh3.json",
+      "code_range": {
+        "south": "39260586",
+        "north": "40285216"
+      }
+    }
+  }
+}

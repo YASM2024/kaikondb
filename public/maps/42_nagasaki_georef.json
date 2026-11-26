@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 34.728611,
+    "south": 31.967222,
+    "east": 130.390278,
+    "west": 128.104444
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1073.613,
+    "y": 188.248,
+    "width": 1421.776,
+    "height": 2040.047
+  },
+  "meta": {
+    "prefecture_id": 42,
+    "prefecture_en": "nagasaki",
+    "map_file": "42_nagasaki.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "対馬市 三ッ島付近",
+      "south": "五島市 女島",
+      "east": "島原市 櫛形島",
+      "west": "五島市 肥前鳥島"
+    },
+    "mapRect_source": "42_nagasaki.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形、および図郭外の孤立点を除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "42_nagasaki_mesh3.json",
+      "code_range": {
+        "south": "47287068",
+        "north": "52300371"
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use App\Support\PrefectureMapConfig;
 
-class KaikonPrefectureSeeder extends Seeder
+class PrefectureSeeder extends Seeder
 {
     /**
      * Run the database seeds.

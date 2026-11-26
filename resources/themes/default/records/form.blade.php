@@ -15,6 +15,11 @@
   .mb-2{ margin-bottom:0 !important;}
   .orderBtn, .familyBtn, .speciesBtn{ font-size:0.9em ; cursor: pointer;}
   .familyBtn, .speciesBtn { font-size: 0.76em ;}
+  .literature-summary,
+  .literature-pick-item {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
   </style>
 
   <div class="container mt-4 py-2">
@@ -113,13 +118,29 @@
               </div>
 
               <div class="row">
-                  <label for="memo" class="col-sm-3 custom-border col-form-label text-danger">関連文献</label>
+                  <label class="col-sm-3 custom-border col-form-label text-danger">関連文献</label>
                   <div class="col-sm-9 custom-border col-form-label">
                       @if(isset($literature_id))
-                      {{ $summary; }}
-                      <input type="text" name="literature_id" class="d-none" value="{{ $literature_id }}" form="registerRecord">
+                      <div class="literature-summary">{{ $summary }}</div>
+                      <input type="hidden" name="literature_id" value="{{ $literature_id }}" form="registerRecord">
                       @else
-                      <input type="text" name="literature_id" class="form-control" value="" form="registerRecord">
+                      <div id="literaturePicker" class="d-flex flex-wrap align-items-center gap-2">
+                          <span id="literatureSummary" class="literature-summary text-body-secondary flex-grow-1">未選択</span>
+                          <button type="button"
+                                  id="literatureSearchOpenBtn"
+                                  class="btn btn-outline-secondary btn-sm"
+                                  aria-haspopup="dialog">
+                              検索
+                          </button>
+                          <button type="button"
+                                  id="literatureClearBtn"
+                                  class="btn btn-outline-secondary btn-sm"
+                                  hidden>
+                              クリア
+                          </button>
+                      </div>
+                      <div id="literaturePickerError" class="text-danger small mt-1" hidden>関連文献を選択してください。</div>
+                      <input type="hidden" name="literature_id" id="literature_id" value="" form="registerRecord">
                       @endif
                   </div>
                 </div>
@@ -152,6 +173,48 @@
           </div>
       </div>
   </div>
+  @if(!isset($literature_id))
+  @slot('modal')
+  <div class="modal fade" id="literatureSearchModal" tabindex="-1" aria-labelledby="literatureSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="literatureSearchModalLabel">関連文献を検索</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+        </div>
+        <div class="modal-body">
+          <form id="literatureSearchForm">
+            <div class="row g-2 align-items-end">
+              <div class="col-12">
+                <label class="form-label mb-1" for="literatureKeyword">キーワード</label>
+                <input id="literatureKeyword" name="keyword" type="text" class="form-control" placeholder="表題、種名、地名など" autocomplete="off">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label mb-1" for="literatureAuthor">著者</label>
+                <input id="literatureAuthor" name="author" type="text" class="form-control" placeholder="山梨太郎" autocomplete="off">
+              </div>
+              <div class="col-8 col-md-4">
+                <label class="form-label mb-1" for="literatureYear">発行年</label>
+                <input id="literatureYear" name="year" type="text" class="form-control" inputmode="numeric" placeholder="20XX" autocomplete="off">
+              </div>
+              <div class="col-4 col-md-4">
+                <button type="submit" id="literatureSearchBtn" class="btn btn-secondary w-100">検索</button>
+              </div>
+            </div>
+          </form>
+          <div id="literatureSearchStatus" class="small mt-3" aria-live="polite"></div>
+          <div id="literatureSearchResults" class="mt-2"></div>
+          <div id="literatureSearchMore" class="mt-2"></div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <a class="btn btn-sm btn-danger" href="{{ route('literature.create') }}" target="_blank" rel="noopener">文献を登録</a>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  @endslot
+  @endif
   @slot('scripts')
     @if( $action_type ==='create' )
         <script>

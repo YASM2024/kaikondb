@@ -75,7 +75,7 @@ MAIL_FROM_ADDRESS="hello@example.com"
     <div class="snippet-clipboard-content notranslate overflow-auto">
     <pre class="notranslate"><code>php artisan key:generate
 php artisan migrate
-php artisan kaikon:seed
+php artisan db:seed
 php artisan kaikon:init
 php artisan kaikon:queue-work
 </code></pre>

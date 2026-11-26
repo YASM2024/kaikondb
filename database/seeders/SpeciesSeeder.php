@@ -6,7 +6,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use DB;
 
-class KaikonSpeciesSeeder extends Seeder
+class SpeciesSeeder extends Seeder
 {
     /**
      * Run the database seeds.

@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 36.945278,
+    "south": 35.739167,
+    "east": 140.851667,
+    "west": 139.687500
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 688.174,
+    "y": 69.022,
+    "width": 1866.730,
+    "height": 2349.746
+  },
+  "meta": {
+    "prefecture_id": 8,
+    "prefecture_en": "ibaraki",
+    "map_file": "08_ibaraki.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "北茨城市 関本町小川",
+      "south": "神栖市 波崎町利根川河口付近",
+      "east": "神栖市 波崎町利根川河口",
+      "west": "古河市 渡良瀬川谷中湖合流点"
+    },
+    "mapRect_source": "08_ibaraki.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "08_ibaraki_mesh3.json",
+      "code_range": {
+        "south": "53394585",
+        "north": "55403638"
+      }
+    }
+  }
+}

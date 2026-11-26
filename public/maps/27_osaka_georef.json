@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.051389,
+    "south": 34.271944,
+    "east": 135.746667,
+    "west": 135.091944
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 945.414,
+    "y": 85.745,
+    "width": 1622.027,
+    "height": 2315.537
+  },
+  "meta": {
+    "prefecture_id": 27,
+    "prefecture_en": "osaka",
+    "map_file": "27_osaka.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "能勢町 天王",
+      "south": "岬町 多奈川谷川",
+      "east": "枚方市 尊延寺",
+      "west": "岬町 多奈川明神崎"
+    },
+    "mapRect_source": "27_osaka.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "27_osaka_mesh3.json",
+      "code_range": {
+        "south": "51353027",
+        "north": "52354569"
+      }
+    }
+  }
+}

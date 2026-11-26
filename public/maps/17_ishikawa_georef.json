@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 37.857778,
+    "south": 36.066944,
+    "east": 137.365278,
+    "west": 136.243056
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1226.025,
+    "y": 209.029,
+    "width": 1078.201,
+    "height": 2084.560
+  },
+  "meta": {
+    "prefecture_id": 17,
+    "prefecture_en": "ishikawa",
+    "map_file": "17_ishikawa.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "輪島市 舳倉島",
+      "south": "白山市 白峰",
+      "east": "珠洲市 姫島",
+      "west": "加賀市 塩屋港"
+    },
+    "mapRect_source": "17_ishikawa.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "17_ishikawa_mesh3.json",
+      "code_range": {
+        "south": "54360189",
+        "north": "56376229"
+      }
+    }
+  }
+}

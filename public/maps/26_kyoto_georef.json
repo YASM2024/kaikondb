@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.779167,
+    "south": 34.705833,
+    "east": 136.055556,
+    "west": 134.853611
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 836.593,
+    "y": 255.487,
+    "width": 1864.495,
+    "height": 1997.132
+  },
+  "meta": {
+    "prefecture_id": 26,
+    "prefecture_en": "kyoto",
+    "map_file": "26_kyoto.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "京丹後市 経ヶ岬",
+      "south": "木津川市 梅谷",
+      "east": "南山城村 田山",
+      "west": "京丹後市 久美浜町河梨"
+    },
+    "mapRect_source": "26_kyoto.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "26_kyoto_mesh3.json",
+      "code_range": {
+        "south": "52340648",
+        "north": "53365034"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 36.103889,
+    "south": 34.898056,
+    "east": 140.881667,
+    "west": 139.739167
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1086.219,
+    "y": 68.716,
+    "width": 1783.916,
+    "height": 2319.330
+  },
+  "meta": {
+    "prefecture_id": 12,
+    "prefecture_en": "chiba",
+    "map_file": "12_chiba.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "野田市 関宿三軒家",
+      "south": "南房総市 白浜町野島",
+      "east": "銚子市 銚子漁港東防波堤",
+      "west": "富津市 第二海堡"
+    },
+    "mapRect_source": "12_chiba.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "12_chiba_mesh3.json",
+      "code_range": {
+        "south": "52392579",
+        "north": "54401720"
+      }
+    }
+  }
+}

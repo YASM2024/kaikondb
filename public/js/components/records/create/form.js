@@ -19,6 +19,13 @@ export function setupRecordForm() {
       return;
     }
 
+    const literatureId = document.getElementById('literature_id');
+    const literatureError = document.getElementById('literaturePickerError');
+    if (literatureId && !literatureId.value) {
+      if (literatureError) literatureError.hidden = false;
+      return;
+    }
+
     // municipality 未選択チェック（必要なら）
     if (
       typeof window.municipality_ids_array !== 'undefined' &&

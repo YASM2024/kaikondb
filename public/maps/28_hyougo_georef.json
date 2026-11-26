@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.674722,
+    "south": 34.155278,
+    "east": 135.468611,
+    "west": 134.252500
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1018.606,
+    "y": 145.411,
+    "width": 1457.417,
+    "height": 2210.233
+  },
+  "meta": {
+    "prefecture_id": 28,
+    "prefecture_en": "hyougo",
+    "map_file": "28_hyougo.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "豊岡市 猫崎",
+      "south": "南あわじ市 沼島",
+      "east": "川西市 妙見山付近",
+      "west": "上郡町 行頭"
+    },
+    "mapRect_source": "28_hyougo.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "28_hyougo_mesh3.json",
+      "code_range": {
+        "south": "51341280",
+        "north": "53354307"
+      }
+    }
+  }
+}

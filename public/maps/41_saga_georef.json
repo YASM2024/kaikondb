@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 33.619167,
+    "south": 32.950556,
+    "east": 130.542500,
+    "west": 129.736944
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 665.284,
+    "y": 143.993,
+    "width": 2203.861,
+    "height": 2197.424
+  },
+  "meta": {
+    "prefecture_id": 41,
+    "prefecture_en": "saga",
+    "map_file": "41_saga.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "唐津市 加唐島",
+      "south": "太良町 竹崎",
+      "east": "鳥栖市 飯田町",
+      "west": "唐津市 馬渡島"
+    },
+    "mapRect_source": "41_saga.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "41_saga_mesh3.json",
+      "code_range": {
+        "south": "49293548",
+        "north": "50303443"
+      }
+    }
+  }
+}

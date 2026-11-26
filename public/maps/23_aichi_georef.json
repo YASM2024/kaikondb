@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 35.425000,
+    "south": 34.573611,
+    "east": 137.838056,
+    "west": 136.670833
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 334.436,
+    "y": 178.836,
+    "width": 2919.374,
+    "height": 2129.389
+  },
+  "meta": {
+    "prefecture_id": 23,
+    "prefecture_en": "aichi",
+    "map_file": "23_aichi.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "犬山市 木曽川",
+      "south": "田原市 伊良湖",
+      "east": "豊根村 佐久間湖",
+      "west": "愛西市 立田"
+    },
+    "mapRect_source": "23_aichi.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "23_aichi_mesh3.json",
+      "code_range": {
+        "south": "51366583",
+        "north": "53371607"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 36.982500,
+    "south": 36.274444,
+    "east": 137.763333,
+    "west": 136.768333
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 558.463,
+    "y": 201.021,
+    "width": 2395.741,
+    "height": 2084.590
+  },
+  "meta": {
+    "prefecture_id": 16,
+    "prefecture_en": "toyama",
+    "map_file": "16_toyama.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "朝日町 境",
+      "south": "南砺市 利賀村水無",
+      "east": "朝日町 白馬岳付近",
+      "west": "南砺市 刀利"
+    },
+    "mapRect_source": "16_toyama.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "16_toyama_mesh3.json",
+      "code_range": {
+        "south": "54363621",
+        "north": "55373671"
+      }
+    }
+  }
+}

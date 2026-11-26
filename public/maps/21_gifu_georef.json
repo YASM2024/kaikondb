@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 36.465000,
+    "south": 35.133889,
+    "east": 137.653056,
+    "west": 136.276389
+  },
+  "svg": {
+    "width": 2952,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 322.500,
+    "y": 174.468,
+    "width": 1834.525,
+    "height": 2178.232
+  },
+  "meta": {
+    "prefecture_id": 21,
+    "prefecture_en": "gifu",
+    "map_file": "21_gifu.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "飛騨市 神岡町横山",
+      "south": "海津市 油島千本松締切堤",
+      "east": "高山市 北穂高岳付近",
+      "west": "揖斐川町 坂内"
+    },
+    "mapRect_source": "21_gifu.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "21_gifu_mesh3.json",
+      "code_range": {
+        "south": "52365262",
+        "north": "54375552"
+      }
+    }
+  }
+}

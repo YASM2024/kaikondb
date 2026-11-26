@@ -16,7 +16,7 @@ class SpecimenTestSeeder extends Seeder
         $licenseIds = License::pluck('id')->all();
 
         if (empty($userIds)) {
-            throw new \RuntimeException('users テーブルにデータがありません。先に KaikonUserSeeder を実行してください。');
+            throw new \RuntimeException('users テーブルにデータがありません。先に UserSeeder を実行してください。');
         }
 
         if (empty($licenseIds)) {

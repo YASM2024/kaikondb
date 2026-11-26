@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 38.553333,
+    "south": 36.736389,
+    "east": 139.900000,
+    "west": 137.635000
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 725.167,
+    "y": 214.704,
+    "width": 2033.086,
+    "height": 2060.240
+  },
+  "meta": {
+    "prefecture_id": 15,
+    "prefecture_en": "niigata",
+    "map_file": "15_niigata.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "村上市 伊呉野",
+      "south": "湯沢町 三国",
+      "east": "村上市 西朝日岳",
+      "west": "糸魚川市 市振境橋"
+    },
+    "mapRect_source": "15_niigata.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "15_niigata_mesh3.json",
+      "code_range": {
+        "south": "55370580",
+        "north": "57396761"
+      }
+    }
+  }
+}

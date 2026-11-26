@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use DB;
 use RuntimeException;
 
-class KaikonMunicipalitySeeder extends Seeder
+class MunicipalitySeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -54,10 +54,10 @@ class KaikonMunicipalitySeeder extends Seeder
 
     private function resolveLatestDataFile(string $dataDir): string
     {
-        $files = array_filter(glob($dataDir . '/*') ?: [], 'is_file');
+        $files = array_filter(glob($dataDir . '/*.csv') ?: [], 'is_file');
 
         if ($files === []) {
-            throw new RuntimeException("No data files found in: {$dataDir}");
+            throw new RuntimeException("No CSV files found in: {$dataDir}");
         }
 
         usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));

@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-class KaikonUserSeeder extends Seeder
+class UserSeeder extends Seeder
 {
     public function run(): void
     {
@@ -19,7 +19,7 @@ class KaikonUserSeeder extends Seeder
 
         if ($missing !== []) {
             throw new \RuntimeException(
-                'roles テーブルに '.implode(', ', $missing).' がありません。先に KaikonRoleSeeder を実行してください。'
+                'roles テーブルに '.implode(', ', $missing).' がありません。先に RoleSeeder を実行してください。'
             );
         }
 
@@ -84,6 +84,6 @@ class KaikonUserSeeder extends Seeder
             );
         }
 
-        $this->command?->info('KaikonUserSeeder: ログインパスワードは password です。');
+        $this->command?->info('UserSeeder: ログインパスワードは password です。');
     }
 }

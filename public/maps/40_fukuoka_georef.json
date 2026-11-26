@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 34.022222,
+    "south": 33.000556,
+    "east": 131.190278,
+    "west": 129.981667
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 617.707,
+    "y": 128.696,
+    "width": 2206.200,
+    "height": 2227.647
+  },
+  "meta": {
+    "prefecture_id": 40,
+    "prefecture_en": "fukuoka",
+    "map_file": "40_fukuoka.svg",
+    "bounds_source": "国土地理院 都道府県・市区町村東西南北端点（世界測地系）。40_fukuoka.svg に沖ノ島は無いため、北端は北九州市白島とする",
+    "bounds_notes": {
+      "north": "北九州市若松区 白島",
+      "south": "大牟田市 四山町",
+      "east": "上毛町 上唐原",
+      "west": "糸島市 烏帽子島"
+    },
+    "mapRect_source": "40_fukuoka.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "40_fukuoka_mesh3.json",
+      "code_range": {
+        "south": "49294708",
+        "north": "51310125"
+      }
+    }
+  }
+}

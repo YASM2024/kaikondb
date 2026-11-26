@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 34.781389,
+    "south": 33.858889,
+    "east": 136.230000,
+    "west": 135.539722
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 1127.429,
+    "y": 237.110,
+    "width": 1251.398,
+    "height": 2013.809
+  },
+  "meta": {
+    "prefecture_id": 29,
+    "prefecture_en": "nara",
+    "map_file": "29_nara.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "生駒市 高山町",
+      "south": "十津川村 竹筒",
+      "east": "御杖村 神末",
+      "west": "野迫川村 弓手原"
+    },
+    "mapRect_source": "29_nara.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "29_nara_mesh3.json",
+      "code_range": {
+        "south": "50356433",
+        "north": "52361138"
+      }
+    }
+  }
+}

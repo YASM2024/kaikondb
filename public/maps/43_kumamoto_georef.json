@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 33.195278,
+    "south": 32.094722,
+    "east": 131.329444,
+    "west": 129.938889
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 650.552,
+    "y": 218.750,
+    "width": 2206.007,
+    "height": 2057.484
+  },
+  "meta": {
+    "prefecture_id": 43,
+    "prefecture_en": "kumamoto",
+    "map_file": "43_kumamoto.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "小国町 下城",
+      "south": "人吉市 段塔町",
+      "east": "高森町 津留",
+      "west": "天草市 牛深町沖の瀬"
+    },
+    "mapRect_source": "43_kumamoto.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "43_kumamoto_mesh3.json",
+      "code_range": {
+        "south": "48291715",
+        "north": "49316236"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "bounds": {
+    "north": 36.283333,
+    "south": 35.753611,
+    "east": 139.900278,
+    "west": 138.711389
+  },
+  "svg": {
+    "width": 3507,
+    "height": 2480
+  },
+  "mapRect": {
+    "x": 422.819,
+    "y": 481.694,
+    "width": 2664.162,
+    "height": 1450.675
+  },
+  "meta": {
+    "prefecture_id": 11,
+    "prefecture_en": "saitama",
+    "map_file": "11_saitama.svg",
+    "bounds_source": "国土地理院 都道府県東西南北端点（世界測地系）",
+    "bounds_notes": {
+      "north": "上里町 毘沙吐",
+      "south": "新座市 栗原",
+      "east": "三郷市 江戸川",
+      "west": "秩父市 中津川"
+    },
+    "mapRect_source": "11_saitama.svg の図形 path 座標から算出した外接矩形（ページ全面の背景矩形は除く）",
+    "mapRect_computed_at": "2026-11-26"
+  },
+  "mesh": {
+    "3": {
+      "file": "11_saitama_mesh3.json",
+      "code_range": {
+        "south": "53385506",
+        "north": "54393732"
+      }
+    }
+  }
+}
