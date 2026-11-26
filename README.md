@@ -2,7 +2,7 @@
 
 ## Kaikon-DB
 
- 昆虫文献・分布情報を管理できるオープンソースシステム
+ 昆虫文献・分布情報を管理できるオープンソースシステムです。
 
 #### はじめに
 
@@ -12,29 +12,31 @@
 
 #### 本システムの特徴
 
-1. いつでも、どこでも。データを簡単検索･編集･共有
-2.  インターネット経由で、必要なときに即アクセス＆更新。複数人での作業もスムーズに。
-3. 優れたUIで直感操作！ミスを防ぎ、データを守る
-4.  ノートやExcelは不要。入力内容を確認しながら入力でき、意図しない変更からデータを保護。
-5. 各種レンタルサーバに対応。低コストで柔軟に設置可能
-6. [Xserver](https://www.xserver.ne.jp/)、[Lolipop](https://lolipop.jp/)で動作確認済み。レガシーな技術で、幅広い環境に対応します。
+1. いつでも、どこでも、データを簡単に検索・編集・共有できます。
+2. インターネット経由で、必要なときにすぐにアクセスし、更新できます。複数人での作業もスムーズです。
+3. 優れたUIで直感的に操作できます。ミスを防ぎ、データを守ります。
+4. ノートやExcelは不要です。入力内容を確認しながら入力でき、意図しない変更からデータを保護します。
+5. 各種レンタルサーバに対応し、低コストで柔軟に設置できます。
+6. [Xserver](https://www.xserver.ne.jp/)、[Lolipop](https://lolipop.jp/)で動作を確認しています。レガシーな技術で、幅広い環境に対応します。
+
+
 
 #### 基本アーキテクチャ
 
  基本的には、下記のようなLAMP環境にて動作しますが、Windows系のサーバで使用する場合には、[XAMPP](https://www.apachefriends.org/jp/)などのサーバーエミュレータの動作を確認済みです。
 
-- サーバサイドＯＳ：LHEL系LINUX
-- ＷＥＢサーバ：Apache
+- サーバサイドOS：LHEL系LINUX
+- WEBサーバ：Apache
 - データベース：MySQL
 - サーバサイドプログラム：PHP 8.2 以上（gd 拡張）
 - クライアントプログラム：JavaScript
 
-公開先は上記の LAMP 環境で動作し、Node.js は不要。依存関係の解決と認証画面のビルドは、PHP 8.2 以上、Composer、Node.js 18 以上がある環境で行い、できた一式を公開先へ配置する。
+ 依存パッケージの解決と認証画面のビルドには、PHP 8.2 以上、Composer、Node.js 18 以上が必要です。
 
 #### インストール手順
 
-1. このプロジェクトをダウンロードして展開する
-2. 依存パッケージのインストール
+1. このプロジェクトをダウンロードして展開します。
+2. 依存パッケージをインストールします。
 
 ```
 composer install
@@ -43,9 +45,9 @@ npm run build
 
 ```
 
-PHP のパッケージは Composer、認証画面の JavaScript / CSS は npm で解決する。`npm run build` が `public/build` を生成する。このディレクトリは Git で管理しない。中のファイル名（`app-` に続く文字列）はそのビルド内容から決まるハッシュであり、生成した `public/build` をアプリケーション一式と一緒に公開先へ配置する。
+PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。`npm run build` が `public/build` を生成します。生成した `public/build` を、アプリケーション一式と一緒に公開先へ配置します。
 
-- 設定ファイル.envの作成・修正
+- 設定ファイル .env を作成・修正します。
 
 ```
 #Linuxの場合
@@ -56,7 +58,7 @@ copy .env.example .env
 ```
 
 ```
-#.env の該当行を適宜修正する
+#.env の該当行を適宜修正します
 APP_NAME="【例】山梨県の昆虫データベース"
 APP_NAME_EN="【例】Insect Database of Yamanashi"
 LITERATURES=1
@@ -82,7 +84,7 @@ MAIL_FROM_ADDRESS="hello@example.com"
 
 ```
 
-- マイグレーション・初期化
+- マイグレーションと初期化を行います。
 
 ```
 php artisan key:generate
@@ -93,16 +95,16 @@ php artisan kaikon:queue-work
 
 ```
 
-- 公開ファイルへのシンボリックリンク
+- 公開ファイルへのシンボリックリンクを作成します。
 
 ```
 php artisan storage:link
 ```
 
-- config/kaikon.phpの修正
+- config/kaikon.php を修正します。
 
 ```
-# 各設定値を入力
+# 各設定値を入力します
     'FirstMessage' => [
         'ja' => '【例】山梨の昆虫を調べよう。',
         'en' => '【例】Let’s explore Yamanashi’s insects.',
@@ -125,13 +127,10 @@ php artisan storage:link
 ```
 
 
-    
-
-
 
 #### その他注意点、＋α事項
 
-- キューワーカーを起動
+- キューワーカーを起動します。
 
 ```
 #Linuxの場合
@@ -142,8 +141,8 @@ copy scripts\queue_work_sample.bat queue_work.bat
 ```
 
 - （これがないと認証メールが送られません）
-- ファイル・フォルダのパーミッションの適切な設定
-- /publicへのシンボリックリンク
+- ファイル・フォルダのパーミッションを適切に設定します。
+- /public へのシンボリックリンクを作成します。
 
 ```
 #Linuxの場合の例
@@ -153,6 +152,6 @@ mklink /D C:\inetpub\wwwroot\[project_name]\public C:\inetpub\wwwroot\[project_o
 
 ```
 
-- ファビコンの設定　プロジェクト側 /public/themes/default/assets/favicon.icoを差替え
-- 認証画面の CSS / JavaScript を変更したときは、同じ環境で `npm run build` を再実行し、生成された `public/build` を配置し直す
+- ファビコンを設定します。プロジェクト側の /public/themes/default/assets/favicon.ico を差し替えます。
+- 認証画面の CSS / JavaScript を変更したときは、同じ環境で `npm run build` を再実行し、生成された `public/build` を配置し直します。
 
