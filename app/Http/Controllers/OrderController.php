@@ -22,7 +22,7 @@ class OrderController extends Controller
 
     public function showMasterHaveSpecies(){
         //
-        $orders = Order::has('species')->get();
+        $orders = Order::has('species')->orderBy('code')->get();
         return $orders;
     }
 
@@ -109,7 +109,7 @@ class OrderController extends Controller
 
     public function downloadMaster(){
             
-        $orders = Order::all();
+        $orders = Order::orderBy('code')->get();
         $stream = fopen('php://temp', 'w');
         $csvheader = '"id","order_ja","order"'."\n";
         fwrite($stream, $csvheader);

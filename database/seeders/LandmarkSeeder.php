@@ -67,7 +67,7 @@ class LandmarkSeeder extends Seeder
 
     /**
      * data ディレクトリの取り込み対象を検証する。
-     * 対象は *landmarks*.json すべてと、更新日時が最新の *.csv 1件。
+     * 対象は *landmarks*.json すべてと、更新日時が最新の *landmarks*.csv 1件。
      * id はその全体で一意にする。
      *
      * @throws RuntimeException
@@ -80,7 +80,7 @@ class LandmarkSeeder extends Seeder
             $this->validateLandmarksJson($path, $seenIds);
         }
 
-        $csvPath = $this->resolveLatestFile($dataDir, '*.csv');
+        $csvPath = $this->resolveLatestFile($dataDir, '*landmarks*.csv');
         if ($csvPath !== null) {
             $this->validateLandmarksCsv($csvPath, $seenIds);
         }

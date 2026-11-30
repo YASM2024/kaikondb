@@ -17,37 +17,40 @@ use App\Models\Order;
 class SpeciesController extends Controller
 {
     
-    public function showMaster(Request $request)
+    public function showMaster(Request $request): JsonResponse
     {
-        
-        $keyword = $request->keyword;
-        if(isset($request->family_id)){
-            $species = Species::where('family_id', '=', $request->family_id)
-                ->orderBy('code', 'asc')
-                ->get()
-                ->map(function ($species) {
-                    $species->exists_in_records = Record::where('species_id', $species->id)->exists();
-                    return $species;
-                });
+        $validator = Validator::make($request->query(), [
+            'family_id' => ['required_without:keyword', 'nullable', 'integer', 'min:1'],
+            'keyword' => ['required_without:family_id', 'nullable', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
         }
-        if(isset($request->keyword)){
-            $species = Species::where('species_ja', 'LIKE', "%{$keyword}%")
-                ->orWhere('species', 'LIKE', "%{$keyword}%")
-                ->orderBy('code', 'asc')
-                ->get()
-                ->map(function ($species) {
-                    $species->exists_in_records = Record::where('species_id', $species->id)->exists();
-                    return $species;
-                });
+
+        $filters = $validator->validated();
+        $query = Species::query()->orderBy('code');
+        if (isset($filters['keyword'])) {
+            $keyword = $filters['keyword'];
+            $query->where('species_ja', 'LIKE', "%{$keyword}%")
+                ->orWhere('species', 'LIKE', "%{$keyword}%");
+        } else {
+            $query->where('family_id', $filters['family_id']);
         }
-        if(isset($species)){ return $species;}
-        return redirect()->route('top');
+
+        $species = $query->get()->map(function ($species) {
+            $species->exists_in_records = Record::where('species_id', $species->id)->exists();
+
+            return $species;
+        });
+
+        return response()->json($species);
     }
 
     public function downloadMaster()
     {
             
-        $speciess = Species::all();
+        $speciess = Species::orderBy('code')->get();
         $stream = fopen('php://temp', 'w');
         $csvheader = '"id","species_ja","ginus","species","code","order_id","family_id","random_key","created_at","updated_at"'."\n";
         fwrite($stream, $csvheader);

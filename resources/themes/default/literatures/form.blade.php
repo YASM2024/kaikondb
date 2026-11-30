@@ -335,10 +335,12 @@
           <label for="documents" class="col-sm-3 custom-border col-form-label">文献</label>
           <div class="col-sm-9 custom-border col-form-label" id="documents">
             @foreach($documents as $item)
-            <div class="m-2">
+            <div class="m-2" data-document-row>
               <a href="../documents/{{ $item->file_name }}" target="_blank" rel="noopener"><span class="badge bg-danger me-2">PDF</span></a>
               <input class="document_name_input" data-docid="{{$item->id}}" name="document_name" type="text" value="{{$item->display_title}}"></input>
-              <a class="me-3" style="cursor: pointer;" onclick="deleteDocument('{{ $item->file_name }}');">削除</a>
+              <button type="button" class="btn btn-link p-0 me-3"
+                data-document-delete-url="{{ route('document.delete', ['file_name' => $item->file_name]) }}"
+                data-filename="{{ $item->file_name }}">削除</button>
             </div>
             @endforeach
             <iframe id="iframe" name="iframe" class="d-none"></iframe>
@@ -445,13 +447,35 @@
     });
     @endif
 
-    function deleteDocument(filename){
-        res = confirm(filename + "：本当に削除してよいですか？削除すると元に戻せません。")
-        if(!res){return false;}
-        let url = '../documents/' + filename + '/delete';
-        //location.href = url;
-        fetch(url).then(function (response) { alert('削除完了しました。')})
-    }
+    document.querySelectorAll('[data-document-delete-url]').forEach(button => {
+        button.addEventListener('click', async () => {
+            if (!confirm(button.dataset.filename + '：本当に削除してよいですか？削除すると元に戻せません。')) {
+                return;
+            }
+
+            button.disabled = true;
+            try {
+                const response = await fetch(button.dataset.documentDeleteUrl, {
+                    method: 'DELETE',
+                    redirect: 'error',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('PDF deletion failed');
+                }
+
+                button.closest('[data-document-row]').remove();
+                alert('削除完了しました。');
+            } catch {
+                button.disabled = false;
+                alert('PDFを削除できませんでした。');
+            }
+        });
+    });
 
     </script>
     @endslot

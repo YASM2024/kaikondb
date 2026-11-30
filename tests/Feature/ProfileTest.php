@@ -5,81 +5,93 @@ use App\Models\User;
 test('profile page is displayed', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
-
-    $response->assertOk();
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
+        ->assertOk()
+        ->assertViewHas('user', fn (User $profileUser) => $profileUser->is($user));
 });
 
 test('profile information can be updated', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
-            'name' => 'Test User',
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
+        ->assertOk();
+
+    $this->actingAs($user->fresh())
+        ->post(route('profile.update'), [
+            'show_name' => 'Test User',
+            'description' => 'Updated profile description',
             'email' => 'test@example.com',
-        ]);
+        ])
+        ->assertOk()
+        ->assertJsonPath('res', 0);
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
-
-    $user->refresh();
-
-    $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    $this->assertDatabaseHas('profiles', [
+        'user_id' => $user->id,
+        'show_name' => 'Test User',
+        'description' => 'Updated profile description',
+    ]);
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'email' => 'test@example.com',
+        'email_verified_at' => null,
+    ]);
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
+test('leaving the email field blank preserves the address and its verification', function () {
     $user = User::factory()->create();
+    $email = $user->email;
+    $verifiedAt = $user->email_verified_at->toDateTimeString();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
-            'name' => 'Test User',
-            'email' => $user->email,
-        ]);
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
+        ->assertOk();
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+    $this->actingAs($user->fresh())
+        ->post(route('profile.update'), [
+            'show_name' => 'Test User',
+            'email' => '',
+        ])
+        ->assertOk()
+        ->assertJsonPath('res', 0);
 
-    $this->assertNotNull($user->refresh()->email_verified_at);
+    $this->assertDatabaseHas('profiles', [
+        'user_id' => $user->id,
+        'show_name' => 'Test User',
+    ]);
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'email' => $email,
+        'email_verified_at' => $verifiedAt,
+    ]);
 });
 
 test('user can delete their account', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->delete('/profile', [
+    $this->actingAs($user)
+        ->post(route('profile.destroy'), [
             'password' => 'password',
-        ]);
-
-    $response
+        ])
         ->assertSessionHasNoErrors()
         ->assertRedirect('/');
 
     $this->assertGuest();
-    $this->assertNull($user->fresh());
+    $this->assertSoftDeleted($user);
 });
 
 test('correct password must be provided to delete account', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->from('/profile')
-        ->delete('/profile', [
+    $this->actingAs($user)
+        ->from(route('profile.edit'))
+        ->post(route('profile.destroy'), [
             'password' => 'wrong-password',
-        ]);
-
-    $response
+        ])
         ->assertSessionHasErrorsIn('userDeletion', 'password')
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('profile.edit'));
 
-    $this->assertNotNull($user->fresh());
+    $this->assertAuthenticatedAs($user);
+    $this->assertNotSoftDeleted($user);
 });

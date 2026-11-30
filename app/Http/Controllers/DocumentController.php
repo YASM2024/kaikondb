@@ -9,6 +9,7 @@ use App\Models\Literature;
 use App\Models\User;
 use App\Models\Document;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -186,33 +187,24 @@ class DocumentController extends Controller
     }
     
     //
-    public function delete( string $file_name, Request $request ){
-        // [編集タグをもつModerator] or [Administrator] のみアクセス可能
-        $required_tag_id = Document::where('file_name', $file_name)->first()->tag_id;
-        if (!Auth::check() || 
-                (!Auth::user()->isAdmin() && !Auth::user()->hasTag($required_tag_id))
-            ) {
-                abort(403, 'Unauthorized action.');
-            }
-        $target_file = Document::where('file_name', '=', $file_name)->firstOrFail();
-        $target_path = public_path('uploads/');
-        $file = storage_path('app/private/documents/').$target_file->file_name;
-        //ファイル削除成功の判定
-        if( !unlink($file) ){
-            return 'ファイル削除に失敗しました';
+    public function delete(string $file_name): JsonResponse
+    {
+        $document = Document::where('file_name', $file_name)->firstOrFail();
+        $user = Auth::user();
+        abort_unless($user && ($user->isAdmin() || $user->hasTag($document->tag_id)), 403);
+
+        $path = self::$pdf_path . $document->file_name;
+        if (! Storage::exists($path) || ! Storage::delete($path)) {
+            return response()->json(['message' => 'ファイル削除に失敗しました。'], 500);
         }
 
-        //データベース処理の判定
-        if( !$target_file->delete()){
-            return 'ファイル削除には成功しましたが、データベース処理に失敗しました。';
-            //ログに書き出す、ジョブに残すなど別の仕組みが必要。
+        if (! $document->delete()) {
+            return response()->json(['message' => 'ファイル削除には成功しましたが、データベース処理に失敗しました。'], 500);
         }
 
-        return 'ファイル削除に成功しました';
-            
+        return response()->json(['message' => 'ファイル削除に成功しました。']);
     }
 
-    //
     public function open( string $file_name ){
         // [編集タグをもつModerator] or [Administrator] のみアクセス可能
         $required_tag_id = Document::where('file_name', $file_name)->first()->tag_id;

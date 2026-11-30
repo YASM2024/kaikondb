@@ -145,7 +145,7 @@ Route::group(['middleware' => ['web']], function () {
                         Route::post('/photos/create',[PhotoController::class,'create']);
                     });
                     // 写真編集
-                    Route::get('/photos/create',[PhotoController::class,'showCreate'])->name('photos/create');
+                    // Route::get('/photos/create',[PhotoController::class,'showCreate'])->name('photos/create');
                     Route::post('/photos/edit',[PhotoController::class,'edit']);
                     Route::post('/photos/delete',[PhotoController::class,'delete']);
                     Route::get('/photos/download',[PhotoController::class,'download']);
@@ -175,7 +175,7 @@ Route::group(['middleware' => ['web']], function () {
                     Route::post('/literatures/{id}/documents/',[DocumentController::class,'edit'])->name('document.edit');
                     Route::post('/literatures/{id}/documents/upload',[DocumentController::class,'upload'])->name('document.upload');
                     Route::get('/literatures/documents/{document_id}',[DocumentController::class,'open'])->name('document.open');
-                    Route::get('/literatures/documents/{file_name}/delete',[DocumentController::class,'delete'])->name('document.delete');
+                    Route::delete('/literatures/documents/{file_name}/delete',[DocumentController::class,'delete'])->name('document.delete');
 
                     Route::get('/admin/literatures/io', [LiteratureIoController::class, 'index'])
                         ->name('admin.literatures.io');
@@ -313,7 +313,7 @@ Route::group(['middleware' => ['web']], function () {
             Route::post('/master/species/import',[SpeciesController::class,'importMaster']);
             
             // 旧分類マスタ(目/科/種)
-            Route::get('/master/taxon_old', function(){ return view('kaikon::masters.taxon_old'); });
+            // Route::get('/master/taxon_old', function(){ return view('kaikon::masters.taxon_old'); });
         
             Route::get('/master/order/download',[OrderController::class,'downloadMaster']);
             Route::post('/master/order/create', [OrderController::class, 'edit']);

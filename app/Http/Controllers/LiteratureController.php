@@ -77,8 +77,8 @@ class LiteratureController extends Controller
         $query = Order::join('literature_order', 'orders.id', '=', 'literature_order.order_id')
             ->select('orders.id as order_id', 'orders.order_ja', 'orders.order')
             ->selectRaw('COUNT(literature_order.order_id) as count_orderId')
-            ->groupBy('orders.id', 'orders.order_ja', 'orders.order')
-            ->orderBy('count_orderId', 'desc');
+            ->groupBy('orders.id', 'orders.order_ja', 'orders.order', 'orders.code')
+            ->orderBy('orders.code');
     
         if (!Auth::check() || !Auth::user()->isAdmin()) {
             $query->having('count_orderId', '>', 20);
@@ -866,9 +866,9 @@ class LiteratureController extends Controller
             ->with(['order', 'family'])
             ->get()
             ->sortBy([
-                fn ($species) => $species->order?->code ?? '',
-                fn ($species) => $species->family?->code ?? '',
-                fn ($species) => $species->species_ja ?? '',
+                ['order.code', 'asc'],
+                ['family.code', 'asc'],
+                ['code', 'asc'],
             ])
             ->groupBy('order_id')
             ->map(fn ($speciesInOrder) => $speciesInOrder->groupBy('family_id'));

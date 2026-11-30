@@ -28,10 +28,10 @@
 - サーバサイドOS：LHEL系LINUX
 - WEBサーバ：Apache
 - データベース：MySQL
-- サーバサイドプログラム：PHP 8.2 以上（gd 拡張）
+- サーバサイドプログラム：PHP 8.4.1 以上（PHP 8 系、gd 拡張）
 - クライアントプログラム：JavaScript
 
- 依存パッケージの解決と認証画面のビルドには、PHP 8.2 以上、Composer、Node.js 18 以上が必要です。
+ PHP CLI 8.4.1 以上（PHP 8 系）と Composer 2 を用意します。認証画面のビルドは Node.js 24.17.0 と npm 12.0.2 で確認しています。Windows ではプロジェクトのルートで PowerShell を開き、`php -v`、`php -m`、`composer --version`、`node -v`、`npm -v` で使用する実行環境を確認できます。DB に応じて PHP の `pdo_mysql` または `pdo_sqlite` 拡張を有効にします。
 
 #### インストール手順
 
@@ -40,12 +40,16 @@
 
 ```
 composer install
-npm install
+npm ci
 npm run build
 
 ```
 
 PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。`npm run build` が `public/build` を生成します。生成した `public/build` を、アプリケーション一式と一緒に公開先へ配置します。
+
+ 初期データの自治体CSVは `database/seeders/data/000925835.csv` です。地点のCSVを追加する場合は、同じディレクトリでファイル名を `*landmarks*.csv` に合わせます。
+
+ npm 12 では、依存パッケージ `esbuild` の `postinstall` が許可されていないという警告が出る場合があります。Windows x64 では、クリーンな環境で `npm ci` が Windows 用の esbuild バイナリを導入し、スクリプトの追加許可なしで `npm run build` が完了することを確認しています。
 
 - 設定ファイル .env を作成・修正します。
 

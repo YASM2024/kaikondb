@@ -39,8 +39,8 @@ class RecordedSpeciesController extends Controller
     
         $data = $data_tmp->select('order_id', 'orders.order_ja', 'orders.order')
             ->selectRaw('COUNT(order_id) as count')
-            ->groupBy('order_id', 'orders.order_ja', 'orders.order')
-            ->orderBy('order_id', 'asc')
+            ->groupBy('order_id', 'orders.order_ja', 'orders.order', 'orders.code')
+            ->orderBy('orders.code')
             ->get();
 
         $view = 'kaikon::records.index';
@@ -66,9 +66,9 @@ class RecordedSpeciesController extends Controller
                 ->join('families','speciess.family_id','=','families.id')
                 ->joinSub($species_query,'species_query',function($join){
                     $join->on('speciess.id','=','species_query.species_id');
-                })->orderBy('speciess.code','asc');
+                });
             $species_count = $data_tmp->get()->count(); 
-            $data = $data_tmp->select('random_key', 'species_ja','species')->paginate(25);
+            $data = $data_tmp->select('random_key', 'species_ja','species')->orderBy('speciess.code')->paginate(25);
     
         }elseif( $category == 'order' && $code ){
             
@@ -109,7 +109,7 @@ class RecordedSpeciesController extends Controller
                     $join->on('speciess.id','=','species_query.species_id');
                 });
             $species_count = $data_tmp->get()->count(); 
-            $data = $data_tmp->select('random_key', 'species_ja','species')->paginate(25);
+            $data = $data_tmp->select('random_key', 'species_ja','species')->orderBy('speciess.code')->paginate(25);
     
         }else{
 
@@ -122,7 +122,8 @@ class RecordedSpeciesController extends Controller
                 });
             $species_count = $data_tmp->get()->count(); 
             $data = $data_tmp->select('order_id','order_ja','order')->selectRaw('COUNT(order_id) as count')
-                ->groupBy('order_id')->paginate(25);
+                ->groupBy('order_id', 'orders.order_ja', 'orders.order', 'orders.code')
+                ->orderBy('orders.code')->paginate(25);
 
         }
         
@@ -159,10 +160,13 @@ class RecordedSpeciesController extends Controller
             ->join('journals', 'literatures.journal_id', '=', 'journals.id')
             ->join('users', 'records.user_id', '=', 'users.id')
             ->where('species_id', '=', $species_id)
+            ->whereNull('literatures.deleted_at')
             ->select('records.literature_id', 'literatures.random_id AS code', 'users.name AS user_name')// code追加
             ->selectRaw("CONCAT(author, '(', year, ')') AS short_summary")
             ->selectRaw("CONCAT(title, '.', journal_name_ja, vol_no, ':', page) AS full_summary")
             ->groupBy('records.literature_id', 'random_id', 'author', 'year', 'title', 'journal_name_ja', 'vol_no', 'page', 'users.name')
+            ->orderByDesc('literatures.year')
+            ->orderByDesc('records.literature_id')
             ->get()
             ->map(function ($literature) use ($species_id){
                 // municipalityのcodeをJOINして取得
@@ -346,12 +350,14 @@ class RecordedSpeciesController extends Controller
     {
             
         $results = Record::with(['species.family.order'])
-            ->selectRaw('families.code, families.family, families.family_ja, orders.order, orders.order_ja, COUNT(DISTINCT speciess.id) as count')
+            ->select('families.code', 'families.family', 'families.family_ja', 'orders.order', 'orders.order_ja')
+            ->selectRaw('COUNT(DISTINCT speciess.id) as count')
             ->join('speciess', 'records.species_id', '=', 'speciess.id')
             ->join('families', 'speciess.family_id', '=', 'families.id')
             ->join('orders', 'families.order_id', '=', 'orders.id')
             ->whereNull('records.deleted_at')
-            ->groupBy('families.code', 'families.family', 'families.family_ja', 'orders.order', 'orders.order_ja')
+            ->groupBy('families.code', 'families.family', 'families.family_ja', 'orders.order', 'orders.order_ja', 'orders.code')
+            ->orderBy('orders.code')
             ->orderBy('families.code')
             ->get();
 

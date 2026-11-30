@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DateTextOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 //use Illuminate\Support\Facades\Session;
@@ -83,7 +84,8 @@ class SpecimenController extends Controller
         $perPage = (int) $request->query('per_page', 12);
         $perPage = max(1, min($perPage, 50)); // 念のため上限。後ほど修正するかも…
 
-        $p = $query->orderBy('id', 'desc')->paginate($perPage)->withQueryString();
+        $p = DateTextOrder::descending($query, 'specimens.collection_date_text', 'specimens.id')
+            ->paginate($perPage)->withQueryString();
 
         // PhotoController と同じ感じで「余計なURL系キー」を落として返すか検討
         $json = $p->toArray();

@@ -16,17 +16,26 @@ use App\Models\Species;
 class FamilyController extends Controller
 {
     //
-    public function showMaster(Request $request){
-        if(!isset($request->order_id)){ return redirect()->route('top'); }
-        $famlies = Family::where('order_id', '=', $request->order_id )
-            ->orderBy('code', 'asc')->get();
-        return $famlies;
-    
+    public function showMaster(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->query(), [
+            'order_id' => ['required', 'integer', 'min:1'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $families = Family::where('order_id', $validator->validated()['order_id'])
+            ->orderBy('code')
+            ->get();
+
+        return response()->json($families);
     }
 
     public function downloadMaster(){
             
-        $families = Family::all();
+        $families = Family::orderBy('code')->get();
         $stream = fopen('php://temp', 'w');
         $csvheader = '"id","code","family_ja","family","order_id"'."\n";
         fwrite($stream, $csvheader);

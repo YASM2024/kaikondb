@@ -70,8 +70,21 @@ class RecordController extends Controller
         }
     }
 
-    public function search(){
-        return 'search';
+    public function search()
+    {
+        return Record::query()
+            ->join('literatures', 'literatures.id', '=', 'records.literature_id')
+            ->whereNull('literatures.deleted_at')
+            ->select([
+                'records.id',
+                'records.literature_id',
+                'records.species_id',
+                'records.is_collected',
+                'literatures.year as publication_year',
+            ])
+            ->orderByDesc('literatures.year')
+            ->orderByDesc('records.id')
+            ->paginate(12);
     }
 
     public function show(){

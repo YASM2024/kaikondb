@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
+use App\Support\DateTextOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
@@ -66,8 +67,8 @@ class PhotoController extends Controller
         });
 
         $photos = $photos->where('photo_title','LIKE', "%{$request->keyword}%")
-            ->where('photos.user_id','LIKE', $user_id)
-            ->orderBy('photos.id','desc')
+            ->where('photos.user_id','LIKE', $user_id);
+        $photos = DateTextOrder::descending($photos, 'photos.date', 'photos.id')
             ->paginate(12)->withQueryString();
 
         $photographers = Photo::join('profiles','profiles.user_id','=','photos.user_id')
@@ -121,22 +122,24 @@ class PhotoController extends Controller
                 $photos_tmp = $photos_tmp->where('date', 'like', "%{$request->date}%");
             }
 
+            DateTextOrder::descending($photos_tmp, 'photos.date', 'photos.id');
+
             if (Auth::check() && Auth::user()->isAdmin()) {
                 // 管理者は全ての写真を表示
-                $photos = $photos_tmp->orderBy('id', 'desc')
+                $photos = $photos_tmp
                     ->select("id", "code", "url", "thumbnail_url", "photo_title", "date", "place", "user_id", "memo", "approved_at")
                     ->paginate(12);
             } elseif (Auth::check()) {
                 // ログインユーザーは自分の写真と承認済みの他のユーザーの写真を表示
                 $photos_tmp = $photos_tmp->whereNotNull('approved_at')
                     ->orWhere('user_id', Auth::user()->id);
-                $photos = $photos_tmp->orderBy('id', 'desc')
+                $photos = $photos_tmp
                     ->select("id", "code", "url", "thumbnail_url", "photo_title", "date", "place", "user_id", "memo", "approved_at")
                     ->paginate(12);
             } else {
                 // 未ログインユーザーは承認済みの写真のみを表示
                 $photos_tmp = $photos_tmp->whereNotNull('approved_at');
-                $photos = $photos_tmp->orderBy('id', 'desc')
+                $photos = $photos_tmp
                     ->select("id", "code", "url", "thumbnail_url", "photo_title", "date", "place", "user_id", "memo")
                     ->paginate(12);
             }
