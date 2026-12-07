@@ -38,7 +38,7 @@
           <li class="nav-item dropdown">
             <a class="ps-md-4 py-0 nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
               @if (Auth::check() && isset(\Illuminate\Support\Facades\Auth::user()->profile->icon))
-              <img src="{{ url('storage/profile/'.\Illuminate\Support\Facades\Auth::user()->profile->icon, null, true) }}" class="round img-fluid" style="width:3em; height:3em; border-radius:50%;">
+              <img src="{{ url('storage/profile/'.\Illuminate\Support\Facades\Auth::user()->profile->icon) }}" class="round img-fluid" style="width:3em; height:3em; border-radius:50%;">
               @else
               <i class="bi bi-person-circle" aria-hidden="true" style="font-size: 3em; line-height: 1; vertical-align: middle;"></i>
               @endif

@@ -13,7 +13,6 @@ function init() {
   DOM.form.onsubmit = () => false;
   DOM.searchBtn.addEventListener('click', () => {
     SearchModule.generateQuery();
-    SearchModule.refreshPage();
     SearchModule.searchPage();
   });
   ModalModule.init();

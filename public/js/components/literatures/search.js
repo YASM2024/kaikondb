@@ -3,6 +3,7 @@ import { appendLanguageOnlyBadge } from './badge.js';
 const home_url = window.home_url;
 const authenticated = window.authenticated;
 const searchResult = window.searchResult;
+let activeRequest = null;
 
 export const SearchModule = {
     generateQuery(){
@@ -92,18 +93,26 @@ export const SearchModule = {
         }
         nextPageLoaderInstance.printMsg();
     },
-    searchPage(page = '') {
-        setTimeout(async () => {
-          number_of_show.innerText = "";
+    async searchPage(page = '') {
+        if (page === '' || page === 1) {
+          activeRequest?.abort();
+          activeRequest = null;
+          this.refreshPage();
+        } else if (activeRequest) {
+          return false;
+        }
 
-          const urlHttpQuery = httpquery.value;
-          if (!urlHttpQuery) return false;
+        const urlHttpQuery = httpquery.value;
+        if (!urlHttpQuery) return false;
 
-          const url = `${home_url}/literatures/search?&${urlHttpQuery}&page=${page}`;
+        const request = new AbortController();
+        activeRequest = request;
+        const url = `${home_url}/literatures/search?&${urlHttpQuery}&page=${page}`;
 
-          try {
-            const response = await fetch(url);
+        try {
+            const response = await fetch(url, { signal: request.signal });
             const jsonx = await response.json();
+            if (request.signal.aborted) return false;
 
             const search_option = Object.entries(jsonx.search_option)
               .filter(([_, value]) => value !== null && value !== '')
@@ -114,10 +123,11 @@ export const SearchModule = {
             this.renderPagination(jsonx);
 
             return true;
-          } catch (error) {
-            console.error("検索失敗:", error);
+        } catch (error) {
+            if (!request.signal.aborted) console.error("検索失敗:", error);
             return false;
-          }
-        }, 50);
+        } finally {
+            if (activeRequest === request) activeRequest = null;
+        }
     }
 };

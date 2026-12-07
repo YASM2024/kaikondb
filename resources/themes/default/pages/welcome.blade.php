@@ -18,7 +18,7 @@
       height: 100%;
       background-repeat: no-repeat;
       background-position: center center;
-      background-size: 100% 100%;
+      background-size: cover;
       z-index: -1;
       opacity: 0.5;
     }
