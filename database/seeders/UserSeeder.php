@@ -23,21 +23,12 @@ class UserSeeder extends Seeder
             );
         }
 
-        Profile::query()->firstOrCreate(
-            ['user_id' => -1],
-            [
-                'show_name' => '未設定',
-                'description' => '自己紹介文がありません',
-                'icon' => 'anonymousIcon.svg',
-            ]
-        );
-
         $password = Hash::make('password');
 
         $users = [
             [
                 'name' => (string) config('kaikon.Administrator', 'システム管理者'),
-                'email' => (string) config('kaikon.Email', 'admin@example.com'),
+                'email' => 'kaikon-admin@example.test',
                 'roles' => $required,
             ],
             [

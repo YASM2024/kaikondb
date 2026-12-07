@@ -28,10 +28,37 @@
 - サーバサイドOS：LHEL系LINUX
 - WEBサーバ：Apache
 - データベース：MySQL
-- サーバサイドプログラム：PHP 8.4.1 以上（PHP 8 系、gd 拡張）
+- サーバサイドプログラム：PHP 8.4.1 以上（PHP 8 系）
 - クライアントプログラム：JavaScript
 
- PHP CLI 8.4.1 以上（PHP 8 系）と Composer 2 を用意します。認証画面のビルドは Node.js 24.17.0 と npm 12.0.2 で確認しています。Windows ではプロジェクトのルートで PowerShell を開き、`php -v`、`php -m`、`composer --version`、`node -v`、`npm -v` で使用する実行環境を確認できます。DB に応じて PHP の `pdo_mysql` または `pdo_sqlite` 拡張を有効にします。
+ PHP CLI 8.4.1 以上（PHP 8 系）と Composer 2 を用意します。認証画面のビルドは Node.js 24.17.0 と npm 12.0.2 で確認しています。バージョンは `php -v`、`composer --version`、`node -v`、`npm -v` で確認できます。
+
+#### PHP 拡張
+
+| 用途 | 拡張 |
+| --- | --- |
+| アプリの実行 | `ctype`、`dom`、`fileinfo`、`filter`、`gd`、`hash`、`iconv`、`json`、`libxml`、`mbstring`、`openssl`、`pcre`、`session`、`tokenizer` |
+| データベース | `PDO` と、MySQL を使う場合は `pdo_mysql`、SQLite を使う場合は `pdo_sqlite` |
+| 開発用パッケージを含む `composer install`、Pest、PHPUnit、Pint | 上記に加えて `date`、`phar`、`Reflection`、`SimpleXML`、`xml`、`xmlwriter`。SQLite を使うテストには `pdo_sqlite` も必要です。 |
+| Composer のダウンロードと展開（推奨） | HTTPS 通信には `curl`、ZIP の展開には `zip`。ZIP の展開には `unzip` または `7z` も使えます。 |
+| 機能に応じた追加拡張 | JPEG の EXIF による自動回転には `exif`、Linux などでキューワーカーのジョブタイムアウトを使う場合は `pcntl`。 |
+
+`gd` の JPEG と PNG 対応は `php --ri gd` で確認できます。PHP に組み込まれている拡張もあるので、まず `php -m` で読み込まれている拡張を確認してください。Apache や PHP-FPM を使う場合は、Web サーバー側の PHP でもアプリの実行に必要な拡張と DB ドライバーを有効にします。
+
+Windows ではプロジェクトのルートで PowerShell を開き、`php --ini` で CLI が読み込む設定を確認します。PHP の ZIP 配布版で設定ファイルがない場合は、`php.exe` と同じフォルダの `php.ini-development` を `php.ini` にコピーし、`extension_dir` に PHP の `ext` フォルダの絶対パスを指定します。次は MySQL・SQLite の両方を使えるようにする設定例です。既存の行はコメントを外して使ってください。
+
+```ini
+extension=curl
+extension=fileinfo
+extension=gd
+extension=mbstring
+extension=openssl
+extension=pdo_mysql
+extension=pdo_sqlite
+extension=zip
+```
+
+設定後に `php -m` で再確認します。依存パッケージのインストール後は `composer check-platform-reqs` で Composer が宣言している要件も確認できます。使用する DB ドライバーの確認には `php --ri pdo_mysql` または `php --ri pdo_sqlite` を使います。
 
 #### インストール手順
 
@@ -98,6 +125,12 @@ php artisan kaikon:init
 php artisan kaikon:queue-work
 
 ```
+
+検証用のユーザー、雑誌、標本が必要な場合は、`local` または `testing` 環境で `db:seed` の後に `php artisan kaikon:test` を実行します。検証用の管理者は `kaikon-admin@example.test` です。実環境の最初の管理者は `kaikon:init` で作成します。
+
+管理者を強制変更する場合は、サーバーの端末で `php artisan kaikon:init --recover` を実行します。表示された管理者の ID を選び、複数の場合は `1,2,3` のように入力します。新しいメールアドレスに届いた確認コードを10分以内に入力し、変更対象を確認してから実行します。実際に配送できるメール設定が必要です。
+
+強制変更の完了後、新管理者の初期パスワードが端末に一度だけ表示されます。選択した旧管理者は無効化され、標本と操作履歴は元のユーザー ID に紐づいたまま保持されます。
 
 - 公開ファイルへのシンボリックリンクを作成します。
 
