@@ -72,11 +72,8 @@ npm run build
 
 ```
 
-PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。`npm run build` が `public/build` を生成します。生成した `public/build` を、アプリケーション一式と一緒に公開先へ配置します。
-
- 初期データの自治体CSVは `database/seeders/data/000925835.csv` です。地点のCSVを追加する場合は、同じディレクトリでファイル名を `*landmarks*.csv` に合わせます。
-
- npm 12 では、依存パッケージ `esbuild` の `postinstall` が許可されていないという警告が出る場合があります。Windows x64 では、クリーンな環境で `npm ci` が Windows 用の esbuild バイナリを導入し、スクリプトの追加許可なしで `npm run build` が完了することを確認しています。
+PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。
+初期データの自治体CSVは `database/seeders/data/000925835.csv` です。地点のCSVを追加する場合は、同じディレクトリでファイル名を `*landmarks*.csv` に合わせます。
 
 - 設定ファイル .env を作成・修正します。
 
