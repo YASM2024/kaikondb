@@ -25,13 +25,13 @@
 
  基本的には、下記のようなLAMP環境にて動作しますが、Windows系のサーバで使用する場合には、[XAMPP](https://www.apachefriends.org/jp/)などのサーバーエミュレータの動作を確認済みです。
 
-- サーバサイドOS：LHEL系LINUX
+- サーバサイドOS：LINUX
 - WEBサーバ：Apache
 - データベース：MySQL
 - サーバサイドプログラム：PHP 8.4.1 以上（PHP 8 系）
 - クライアントプログラム：JavaScript
 
- PHP CLI 8.4.1 以上（PHP 8 系）と Composer 2 を用意します。認証画面のビルドは Node.js 24.17.0 と npm 12.0.2 で確認しています。バージョンは `php -v`、`composer --version`、`node -v`、`npm -v` で確認できます。
+ PHP CLI 8.4.1 以上（PHP 8 系）と Composer 2 を用意します。認証画面のビルドは Node.js 24.17.0 と npm 12.0.2 で確認しています。
 
 #### PHP 拡張
 
