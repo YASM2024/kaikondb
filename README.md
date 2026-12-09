@@ -52,8 +52,6 @@ extension=pdo_sqlite
 extension=zip
 ```
 
-設定後に `php -m` で再確認します。依存パッケージのインストール後は `composer check-platform-reqs` で Composer が宣言している要件も確認できます。使用する DB ドライバーの確認には `php --ri pdo_mysql` または `php --ri pdo_sqlite` を使います。
-
 #### インストール手順
 
 1. このプロジェクトをダウンロードして展開します。
