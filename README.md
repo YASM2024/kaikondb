@@ -31,8 +31,6 @@
 - サーバサイドプログラム：PHP 8.4.1 以上（PHP 8 系）
 - クライアントプログラム：JavaScript
 
- PHP CLI 8.4.1 以上（PHP 8 系）と Composer 2 を用意します。認証画面のビルドは Node.js 24.17.0 と npm 12.0.2 で確認しています。
-
 #### PHP 拡張
 
 | 用途 | 拡張 |
@@ -42,10 +40,6 @@
 | 開発用パッケージを含む `composer install`、Pest、PHPUnit、Pint | 上記に加えて `date`、`phar`、`Reflection`、`SimpleXML`、`xml`、`xmlwriter`。SQLite を使うテストには `pdo_sqlite` も必要です。 |
 | Composer のダウンロードと展開（推奨） | HTTPS 通信には `curl`、ZIP の展開には `zip`。ZIP の展開には `unzip` または `7z` も使えます。 |
 | 機能に応じた追加拡張 | JPEG の EXIF による自動回転には `exif`、Linux などでキューワーカーのジョブタイムアウトを使う場合は `pcntl`。 |
-
-`gd` の JPEG と PNG 対応は `php --ri gd` で確認できます。PHP に組み込まれている拡張もあるので、まず `php -m` で読み込まれている拡張を確認してください。Apache や PHP-FPM を使う場合は、Web サーバー側の PHP でもアプリの実行に必要な拡張と DB ドライバーを有効にします。
-
-Windows ではプロジェクトのルートで PowerShell を開き、`php --ini` で CLI が読み込む設定を確認します。PHP の ZIP 配布版で設定ファイルがない場合は、`php.exe` と同じフォルダの `php.ini-development` を `php.ini` にコピーし、`extension_dir` に PHP の `ext` フォルダの絶対パスを指定します。次は MySQL・SQLite の両方を使えるようにする設定例です。既存の行はコメントを外して使ってください。
 
 ```ini
 extension=curl
