@@ -48,7 +48,7 @@ function formatDeleteErrorMessage(data) {
  */
 export function initAdminUsersPage(root) {
     const TAGGABLE_ROLES = ['010', '900'];
-    const ADMIN_ROLE = '999';
+    let editableAccess = false;
 
     const apiBase = root.dataset.apiBase || '';
     const userIconWait = root.dataset.waitImage || '';
@@ -114,6 +114,9 @@ export function initAdminUsersPage(root) {
     }
 
     function updateModal(data) {
+        editableAccess = data.email_verified && !data.admin && String(data.id) !== root.dataset.self;
+        document.getElementById("delete").hidden = String(data.id) === root.dataset.self;
+        document.getElementById("is_active").disabled = !editableAccess;
         userIcon.src = `${userIconUrl}/${data.icon || 'anonymousIcon.svg'}`;
 
         const rolesRow = document.getElementById('rolesRow');
@@ -129,7 +132,9 @@ export function initAdminUsersPage(root) {
             show_name: (el) => {
                 el.value = data.show_name;
             },
+            description: el => { el.value = data.description ?? ''; },
             email: (el) => {
+                el.value = '';
                 el.placeholder = data.email;
             },
             last_login: (el) => {
@@ -153,19 +158,12 @@ export function initAdminUsersPage(root) {
             updateTags(tagsEl, data.tags);
         }
 
-        applyZebraStripes();
+        document.querySelector('#rolesRow .col-4').textContent = data.admin ? 'Administrator' : '権限';
         bootstrap.Modal.getOrCreateInstance(userModalEle).show();
     }
 
-    function isAdministratorAccount() {
-        const roleInputs = [...document.querySelectorAll('input[name="roles[]"]')];
-        const checked = roleInputs.filter((role) => role.checked).map((role) => role.value);
-
-        return roleInputs.some((role) => role.disabled) && checked.includes(ADMIN_ROLE);
-    }
-
     function usesTagsUi() {
-        if (isAdministratorAccount()) {
+        if (!editableAccess) {
             return false;
         }
 
@@ -190,7 +188,7 @@ export function initAdminUsersPage(root) {
             });
         }
 
-        applyZebraStripes();
+
     }
 
     function updateActiveSwitch(data) {
@@ -217,13 +215,8 @@ export function initAdminUsersPage(root) {
     function updateRoles(el, rolesStr) {
         const arrRoles = rolesStr.split(',');
         el.querySelectorAll('input').forEach((role) => {
-            if (arrRoles.includes('999')) {
-                role.disabled = true;
-                role.checked = true;
-            } else {
-                role.disabled = false;
-                role.checked = arrRoles.includes(role.value);
-            }
+            role.disabled = !editableAccess;
+            role.checked = arrRoles.includes(role.value);
         });
     }
 
@@ -289,14 +282,13 @@ export function initAdminUsersPage(root) {
         const body = new FormData();
         body.append('show_name', document.querySelector('input[data-field="show_name"]')?.value ?? null);
         body.append('email', document.querySelector('input[data-field="email"]')?.value ?? null);
-        body.append('is_active', document.querySelector('#is_active')?.checked ?? null);
-
-        const roles = [...document.querySelectorAll('input[name="roles[]"]:checked')].map((i) => i.value);
-        body.append('roles', JSON.stringify(roles));
-
-        if (usesTagsUi()) {
-            const tagIds = [...document.querySelectorAll('input[name="tags[]"]:checked')].map((i) => i.value);
-            body.append('tags', JSON.stringify(tagIds));
+        body.append('description', document.getElementById('description').value);
+        if (editableAccess) {
+            body.append('is_active', document.getElementById('is_active').checked);
+            for (const key of ['roles', 'tags']) {
+                const inputs = userModalEle.querySelectorAll('input[name="' + key + '[]"]:checked');
+                body.append(key, JSON.stringify([...inputs].map(input => input.value)));
+            }
         }
 
         const file = hiddenFileInput.files[0];
@@ -324,7 +316,7 @@ export function initAdminUsersPage(root) {
         }
 
         if (data.res === 1) {
-            const errors = Object.values(data.errors).flat().join('\n');
+            const errors = typeof data.errors === 'string' ? data.errors : Object.values(data.errors).flat().join('\n');
             alert(`更新に失敗しました:\n${errors}`);
             return;
         }
@@ -333,14 +325,8 @@ export function initAdminUsersPage(root) {
     }
 
     onReady(() => {
-        document.querySelectorAll('.form-check-custom').forEach((ele, index) => {
-            const previousState = {};
-
-            ele.addEventListener('mousedown', () => {
-                previousState[index] = ele.checked;
-            });
-
-            ele.addEventListener('change', () => updateActiveUser(ele, previousState[index]));
+        document.querySelectorAll('.form-check-custom').forEach(ele => {
+            ele.addEventListener('change', () => updateActiveUser(ele, !ele.checked));
         });
     });
 
@@ -364,6 +350,8 @@ export function initAdminUsersPage(root) {
             .then((data) => {
                 if (data.res === 0) {
                     const label = ele.closest('.form-check').querySelector('label');
+                    ele.closest('tr').dataset.status = ele.checked ? '1' : '0';
+                    root.dispatchEvent(new Event('statusUpdated'));
                     label.textContent = ele.checked ? '有効' : '無効';
                 } else {
                     throw new Error();
@@ -373,16 +361,6 @@ export function initAdminUsersPage(root) {
                 alert('更新に失敗しました。');
                 ele.checked = prevState;
             });
-    }
-
-    function applyZebraStripes() {
-        const rows = document.querySelectorAll('.zebra-container > .zebra');
-        let visibleIndex = 0;
-
-        rows.forEach((row) => {
-            if (row.classList.contains('d-none')) return;
-            row.style.backgroundColor = visibleIndex++ % 2 === 0 ? 'white' : '#e0e0e0';
-        });
     }
 
     function handleDelete() {

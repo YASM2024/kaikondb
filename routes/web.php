@@ -365,6 +365,8 @@ Route::group(['middleware' => ['web']], function () {
         
             // ------------------- 運営情報管理 -------------------
                         
+            Route::post('/admin/tags/{tag?}', [UserController::class, 'saveTag'])->name('admin.tags.save');
+            Route::delete('/admin/tags/{tag}', [UserController::class, 'deleteTag'])->name('admin.tags.delete');
             // ユーザ管理
             Route::get('/admin/users',[UserController::class,'showUsers'])->name('admin.showUsers');
             Route::get('/admin/users/{id}',[UserController::class,'show']);
@@ -379,6 +381,8 @@ Route::group(['middleware' => ['web']], function () {
         
             // 運営情報管理 
             Route::get('/admin/exp', [ExpandedPageController::class,'index'])->name('expanded_page.index');
+            Route::get('/admin/exp/export', [ExpandedPageController::class,'export'])->name('expanded_page.export');
+            Route::post('/admin/exp/import', [ExpandedPageController::class,'import'])->name('expanded_page.import');
             Route::get('/admin/exp/create', [ExpandedPageController::class,'showForm'])->name('expanded_page.showCreate');
             Route::post('/admin/exp/create', [ExpandedPageController::class,'create'])->name('expanded_page.create');
             Route::get('/admin/exp/{route_name}/edit', [ExpandedPageController::class,'showForm'])->name('expanded_page.showEdit');

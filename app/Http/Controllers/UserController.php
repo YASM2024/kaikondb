@@ -54,20 +54,40 @@ class UserController extends Controller
     }
 
     //
-    public function showUsers(){
-        $users = User::with(['roles', 'tags'])->get()->map(function ($user) {
-            // administrator は特別に処理する
-            $user->admin = $user->isAdmin();
-            $user->tags_display = $this->formatTagsDisplay($user);
-            $user->roles = $user->roles->sortBy('code')->pluck('name')->toArray();
-            $user->last_login = $user->last_login();
-            return $user;
-        });
-
+    public function showUsers()
+    {
         return view('kaikon::pages.users', [
-            'users' => $users,
-            'tags' => Tag::orderBy('id')->get(),
+            'users' => User::with(['roles', 'tags', 'profile'])->orderBy('id')->get(),
+            'roles' => Role::orderBy('code')->get(),
+            'tags' => Tag::orderBy('name')->get(),
         ]);
+    }
+
+    public function saveTag(Request $request, ?Tag $tag = null)
+    {
+        $tag ??= new Tag();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('tags')->ignore($tag)],
+        ]);
+        $tag->fill($validated)->save();
+
+        return redirect()->route('admin.showUsers', ['tab' => 'tags'])->with('notice', 'タグを保存しました。');
+    }
+
+    public function deleteTag(Tag $tag)
+    {
+        return DB::transaction(function () use ($tag) {
+            $tag = Tag::lockForUpdate()->findOrFail($tag->id);
+            foreach (['tag_user', 'literature_tag', 'documents', 'records', 'literatures_history', 'records_history'] as $table) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn($table, 'tag_id')
+                    && DB::table($table)->where('tag_id', $tag->id)->exists()) {
+                    return back()->withErrors(['tag' => '使用中のタグは削除できません。']);
+                }
+            }
+            $tag->delete();
+
+            return redirect()->route('admin.showUsers', ['tab' => 'tags'])->with('notice', 'タグを削除しました。');
+        });
     }
 
     public function show($id) {
@@ -75,8 +95,9 @@ class UserController extends Controller
         $user = User::with('profile', 'roles', 'tags')->findOrFail($id);
 
         $user->admin = $user->isAdmin();
-        $user->show_name = $user->profile->show_name ?? $anonymous->show_name;
-        $user->icon      = $user->profile->icon ?? $anonymous->icon;
+        $user->show_name = $user->profile->show_name ?? $user->name;
+        $user->description = $user->profile->description ?? '';
+        $user->icon      = $user->profile->icon ?? $anonymous?->icon ?? 'anonymousIcon.svg';
 
         $tmp = implode(",", collect($user->roles ?? [])->pluck('code')->toArray());
         $tagIds = $user->tags->pluck('id')->implode(',');
@@ -102,7 +123,8 @@ class UserController extends Controller
         $rules = [
             'icon' => 'sometimes|nullable|image|max:1024',
             'email' => 'sometimes|nullable|string|email',
-            'show_name' => 'sometimes|nullable|string',
+            'show_name' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|nullable|string|max:255',
             'roles' => 'sometimes|nullable',
             'tags' => 'sometimes|nullable',
             'is_active' => 'sometimes|nullable',
@@ -164,7 +186,7 @@ class UserController extends Controller
         $roleCodes = null;
         if ($hasRoles) {
             $roleCodes = $this->parseRoleCodes($inputs['roles']);
-            if ($roleCodes === null) {
+            if ($user->isAdmin() || $roleCodes === null || array_diff($roleCodes, ['001', '010', '900'])) {
                 return ['res' => 1, 'errors' => 'Invalid roles value'];
             }
         }
@@ -217,6 +239,10 @@ class UserController extends Controller
                     $user->email_verified_at = null;
                     // 必要ならここで認証メール送信
                 }
+            }
+
+            if (array_key_exists('description', $inputs)) {
+                $profile->description = $inputs['description'] ?? '';
             }
 
             // 公開名

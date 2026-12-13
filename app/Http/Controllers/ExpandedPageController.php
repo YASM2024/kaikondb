@@ -36,6 +36,78 @@ class ExpandedPageController extends Controller
         return view('kaikon::expanded.index', ['expanded_pages' => $expanded_pages]);
     }
 
+    private const CSV_FIELDS = ['route_name', 'title', 'title_en', 'body', 'body_en', 'seq', 'open'];
+
+    public function export()
+    {
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, self::CSV_FIELDS, ',', '"', '');
+            foreach (ExpandedPage::orderBy('seq')->cursor() as $page) {
+                fputcsv($out, $page->only(self::CSV_FIELDS), ',', '"', '');
+            }
+            fclose($out);
+        }, 'expanded-pages.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate(['csv' => 'required|file|max:10240']);
+        $file = $request->file('csv')->openFile();
+        $file->setCsvControl(',', '"', '');
+        if ($file->fread(3) !== "\xEF\xBB\xBF") {
+            $file->rewind();
+        }
+        if ($file->fgetcsv() !== self::CSV_FIELDS) {
+            return back()->withErrors(['csv' => 'ダウンロードしたCSVと同じ列名・列順で保存してください。']);
+        }
+
+        $rows = [];
+        while (($values = $file->fgetcsv()) !== false) {
+            if ($values === [null]) {
+                continue;
+            }
+            $number = count($rows) + 1;
+            if (count($values) !== count(self::CSV_FIELDS) || !mb_check_encoding($values, 'UTF-8')) {
+                return back()->withErrors(['csv' => "データ{$number}件目の列数または文字コードが不正です。"]);
+            }
+            $row = array_combine(self::CSV_FIELDS, $values);
+            $key = mb_strtolower($row['route_name']);
+            $validator = Validator::make($row, [
+                'route_name' => ['required', 'max:255', 'regex:~^[^/\\\\?#\x00-\x20]+$~u', 'not_in:.,..'],
+                'title' => 'required|max:255',
+                'title_en' => 'max:255',
+                'seq' => 'required|integer|min:1|max:2147483647',
+                'open' => 'required|in:0,1',
+            ]);
+            if ($validator->fails() || isset($rows[$key]) || $this->isReservedExpandedRouteName($key)) {
+                $error = $validator->errors()->first() ?: 'ルート名が重複しているか予約語です。';
+                return back()->withErrors(['csv' => "データ{$number}件目：{$error}"]);
+            }
+            $rows[$key] = $row;
+        }
+        if (!$rows) {
+            return back()->withErrors(['csv' => '取込対象がありません。']);
+        }
+
+        DB::transaction(function () use ($rows) {
+            foreach ($rows as $row) {
+                ExpandedPage::updateOrCreate(['route_name' => $row['route_name']], $row);
+            }
+            // 部分取込では同順位の既存ページを後ろへ送る。
+            $pages = ExpandedPage::orderBy('seq')->orderBy('id')->get(['id', 'route_name', 'seq']);
+            $pages = $pages->sortBy(fn ($page) => [(int) $page->seq, !isset($rows[mb_strtolower($page->route_name)])]);
+            foreach ($pages->values() as $index => $page) {
+                if ((int) $page->seq !== $index + 1) {
+                    $page->update(['seq' => $index + 1]);
+                }
+            }
+        });
+
+        return redirect()->route('expanded_page.index')->with('imported', count($rows));
+    }
+
     public function show($route_name){
         if ($this->isReservedExpandedRouteName((string) $route_name)) {
             return match (strtolower((string) $route_name)) {
