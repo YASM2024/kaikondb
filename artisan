@@ -1,18 +1,42 @@
 #!/usr/bin/env php
 <?php
 
-use Illuminate\Foundation\Application;
-use Symfony\Component\Console\Input\ArgvInput;
+// Resolve management commands before loading current or any release dependencies.
+$management = require __DIR__.'/management/commands.php';
+$arguments = [];
+$skip = false;
+foreach (array_slice($argv, 1) as $argument) {
+    if ($skip) {
+        $skip = false;
+    } elseif ($argument === '--env') {
+        $skip = true;
+    } elseif (!str_starts_with($argument, '-')) {
+        $arguments[] = $argument;
+    }
+}
+$command = $arguments[0] ?? 'list';
+if ($command === 'help') {
+    $command = $arguments[1] ?? 'list';
+}
+if (isset($management[$command])) {
+    if (!chdir(__DIR__.'/management')) {
+        throw new RuntimeException('Cannot enter management');
+    }
+    require __DIR__.'/management/artisan';
+    exit;
+}
 
-define('LARAVEL_START', microtime(true));
+$base = require __DIR__.'/release.php';
+if (!chdir($base)) {
+    throw new RuntimeException('Cannot enter active release');
+}
 
-// Register the Composer autoloader...
-require __DIR__.'/vendor/autoload.php';
-
-// Bootstrap Laravel and handle the command...
-/** @var Application $app */
-$app = require_once __DIR__.'/bootstrap/app.php';
-
-$status = $app->handleCommand(new ArgvInput);
-
-exit($status);
+// Add the five signatures to the combined listing without loading two vendors.
+if ($command === 'list') {
+    $loader = require $base.'/vendor/autoload.php';
+    $loader->addPsr4('Management\\Commands\\', __DIR__.'/management/Commands');
+    Illuminate\Console\Application::starting(static function ($console) use ($management) {
+        $console->resolveCommands(array_values($management));
+    });
+}
+require $base.'/artisan';

@@ -1,11 +1,4 @@
-/.phpunit.cache
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
+# Repository and development tools
 .env
 .env.backup
 .env.production
@@ -24,3 +17,21 @@ yarn-error.log
 /__pycache__
 /AGENTS.md
 /tasks/
+
+# Per-release dependencies and local files
+/releases/*/.phpunit.cache
+/releases/*/node_modules
+/releases/*/vendor
+/releases/*/auth.json
+/releases/*/.fleet
+/releases/*/.idea
+/releases/*/.nova
+/releases/*/.vscode
+/releases/*/.zed
+/releases/*/__pycache__
+
+# Common management CLI
+/management/vendor/
+/management/bootstrap/cache/*.php
+/management/.phpunit.cache/
+/management/auth.json
