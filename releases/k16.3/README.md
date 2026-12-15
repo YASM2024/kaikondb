@@ -54,36 +54,57 @@ extension=zip
 
 #### 管理コマンド
 
-[共通管理の手順](../../management/README.md) に従い、ルートの `php artisan` で版の確認・更新・切り戻し・バックアップ・復元を行います。各版はアプリ固有のコマンドと非表示の `kaikon:probe` を提供します。管理コマンドの実装や vendor を各版にコピーする必要はありません。
+[共通管理の手順](../../management/README.md) に従い、ルートの `php artisan` で版の確認・更新・切り戻し・バックアップ・復元を行います。k16.3 のアプリ固有コマンドは `php artisan list kaikon-app` で確認できます。版検査用に非表示の `kaikon-app:probe` を提供します。管理コマンドの実装や vendor を各版にコピーする必要はありません。
 
 Web の公開ルートは `share/public` です。`share/.env`、`share/storage`、`share/database` を各版で共有します。SQLite では `DB_DATABASE=kaikondb.sqlite` を `share/database/kaikondb.sqlite` として解決します。絶対パスも利用できます。
 開発サーバーはルートで `php artisan serve --host=127.0.0.1 --port=8000` を実行します。環境設定の変更後は設定キャッシュを更新し、版を切り替えたらサーバーとワーカーを再起動してください。サンプルスクリプトの PRJ_PATH は kaikondb 直下です。
 
-#### インストール手順
+ルートの `php artisan` は、標準コマンド（例 `php artisan route:list`）と `kaikon-app:*` を `current` が指す稼働版で実行します。特定の版を指定する場合は、その版のディレクトリで実行します。
 
-1. このプロジェクトをダウンロードして展開します。
-2. 依存パッケージをインストールします。
+#### ホーム画面のモザイク画像を再生成する
 
+ホーム画面を開いても画像は生成されません。画像がない場合やすぐに更新したい場合は、`releases/k16.3/` で次のコマンドを実行します。k16.3 が稼働版の場合は `kaikondb/` 直下でも実行できます。
+
+```powershell
+php artisan kaikon-app:photo-mosaic
 ```
+
+k16.3 ではユーザー ID 1 の承認済み写真を ID の降順に使い、PC 用の `home-mosaic.jpg`（最大40枚）とスマートフォン用の `home-mosaic-sm.jpg`（最大8枚）をその場で生成します。**対象写真が0枚の場合は、既存の両画像を削除します。**
+
+ユーザー ID 1 の写真を承認したとき、承認を取り消したとき、承認済み写真を削除したときは、再生成ジョブが自動で登録されます。非同期キューを使う場合はワーカーの稼働が必要です。
+
+#### 初回インストール方法
+
+新規環境で k16.3 を最初の稼働版にする手順です。既存環境では下の「アップデート方法」を使います。
+
+1. プロジェクトを展開し、`kaikondb/` 直下で `current` を作成します。既にある場合は内容が `k16.3` であることを確認してから次に進みます。
+
+```powershell
+if (-not (Test-Path -LiteralPath ./current)) {
+    Set-Content -LiteralPath ./current -Value 'k16.3' -Encoding ascii
+}
+Get-Content -LiteralPath ./current
+```
+
+2. ルートで管理側の依存関係を導入し、版のディレクトリに移動してアプリをビルドします。
+
+```powershell
 composer install --working-dir=management
-cd releases/k16.3
+Set-Location releases/k16.3
 composer install
 npm ci
 npm run build
-
 ```
 
 PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。
 初期データの自治体CSVは `database/seeders/data/000925835.csv` です。地点のCSVを追加する場合は、同じディレクトリでファイル名を `*landmarks*.csv` に合わせます。
 
-- 設定ファイル .env を作成・修正します。
+3. `releases/k16.3/` で共有設定を準備します。接続先の空の DB を用意し、`share/.env` の `APP_URL`、DB、管理者、メール設定を環境に合わせて編集します。
 
-```
-#Linuxの場合
-cp ../../share/.env.example ../../share/.env
-#Windowsの場合
-copy ../../share/.env.example ../../share/.env
-
+```powershell
+if (-not (Test-Path -LiteralPath ../../share/.env)) {
+    Copy-Item ../../share/.env.example ../../share/.env
+}
 ```
 
 ```
@@ -113,31 +134,30 @@ MAIL_FROM_ADDRESS="hello@example.com"
 
 ```
 
-- マイグレーションと初期化を行います。
-  以下の5つのコマンドは、ビルド時と同じ `kaikondb/releases/k16.3` ディレクトリで実行します。
+4. `kaikondb/` 直下に戻り、`kaikon:version` で k16.3 が稼働中であることを確認します。鍵の生成は `APP_KEY` が空の新規環境でのみ行います。
 
-```
+```powershell
+Set-Location ../..
+php artisan kaikon:version
 php artisan key:generate
 php artisan migrate
 php artisan db:seed
-php artisan kaikon:admin
-php artisan kaikon:queue-work
-
+php artisan storage:link
 ```
 
-検証用のユーザー、雑誌、標本が必要な場合は、`local` または `testing` 環境で `db:seed` の後に `php artisan kaikon:test` を実行します。検証用の管理者は `kaikon-admin@example.test` です。実環境の最初の管理者は `kaikon:admin` で作成します。
+5. 実環境では、ルートで最初の管理者を登録します。登録時に認証メールが送信されます。
+
+```powershell
+php artisan kaikon:admin
+```
+
+検証用のユーザー、雑誌、標本が必要な場合は、`local` または `testing` 環境で `db:seed` の後に `php artisan kaikon-app:test` を実行します。検証用の管理者は `kaikon-admin@example.test` です。非同期ジョブは別途 `php artisan queue:work --tries=3` で処理します。
 
 管理者を強制変更する場合は、サーバーの端末で `php artisan kaikon:admin --recover` を実行します。表示された管理者の ID を選び、複数の場合は `1,2,3` のように入力します。新しいメールアドレスに届いた確認コードを10分以内に入力し、変更対象を確認してから実行します。実際に配送できるメール設定が必要です。
 
 強制変更の完了後、新管理者の初期パスワードが端末に一度だけ表示されます。選択した旧管理者は無効化され、標本と操作履歴は元のユーザー ID に紐づいたまま保持されます。
 
-- 公開ファイルへのシンボリックリンクを作成します。
-
-```
-php artisan storage:link
-```
-
-- config/kaikon.php を修正します。
+6. `releases/k16.3/config/kaikon.php` の表示内容を設定します。
 
 ```
 # 各設定値を入力します
@@ -164,9 +184,28 @@ php artisan storage:link
 
 
 
+#### アップデート方法
+
+旧版から k16.3 に更新する例です。既存の `current`、`share/.env`、`APP_KEY` を維持します。初回用の `key:generate` や `db:seed` は実行しません。
+
+1. [共通管理のアップデート方法](../../management/README.md#アップデート方法) に従い、ルートで稼働版を確認し、書き込みを停止してバックアップを作成・検証します。
+2. 旧版を残して `releases/k16.3/` を配置します。ビルド結果は共有の `share/public/build/` に反映されるため、旧版との互換性を確認してからルートで次を実行します。
+
+```powershell
+Set-Location releases/k16.3
+composer install
+npm ci
+npm run build
+Set-Location ../..
+php artisan kaikon:update --check
+```
+
+3. 検査に成功し、DB の変更内容を確認したら、ルートで `php artisan kaikon:update` を実行して k16.3 を選択します。必要なマイグレーションは確認後に更新コマンドが実行します。
+4. `php artisan kaikon:version` で k16.3 が稼働中であることを確認し、`php artisan list kaikon-app` でアプリ固有コマンドを確認します。Web 画面とワーカーの動作を確認して、停止した処理を再開します。
+
 #### その他注意点、＋α事項
 
-- キューワーカーを起動します。
+- 以下のサンプルスクリプトと相対パスは `releases/k16.3/` が基準です。キューワーカーの起動スクリプトを準備します。
 
 ```
 #Linuxの場合

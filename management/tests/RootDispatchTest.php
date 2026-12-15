@@ -22,7 +22,10 @@ test('the real root CLI boots management without consulting the broken release',
         file_put_contents("$root/current", "k17.0\n");
         $run = function (array $args) use ($root) {
             $process = new Process([PHP_BINARY, "$root/artisan", ...$args], $root.'/share', [
-                'APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:',
+                'APP_ENV' => getenv('APP_ENV'),
+                'DB_CONNECTION' => getenv('DB_CONNECTION'),
+                'DB_DATABASE' => getenv('DB_DATABASE'),
+                'DB_URL' => getenv('DB_URL'),
             ]);
             $process->run();
 
@@ -32,11 +35,10 @@ test('the real root CLI boots management without consulting the broken release',
         $this->assertSame(0, $version->getExitCode(), $version->getOutput().$version->getErrorOutput());
         expect($version->getOutput())->toContain('k17.0')->toContain('artisan がありません');
         expect($run(['kaikon:backup', '--list'])->getOutput())->toContain('バックアップはありません');
-        foreach (['kaikon:update', 'kaikon:rollback', 'kaikon:restore'] as $name) {
+        foreach (['kaikon:admin', 'kaikon:update', 'kaikon:rollback', 'kaikon:restore'] as $name) {
             expect($run(['help', $name])->getExitCode())->toBe(0);
         }
-        expect($run(['kaikon:admin'])->getExitCode())->toBe(42)
-            ->and($run(['migrate:status'])->getExitCode())->toBe(42);
+        expect($run(['migrate:status'])->getExitCode())->toBe(42);
     } finally {
         File::deleteDirectory($root);
     }

@@ -10,9 +10,6 @@ class ExpandedPageCsvTest extends TestCase
 {
     public function test_round_trip_and_invalid_batch(): void
     {
-        config(['database.default' => 'csv_test', 'database.connections.csv_test' => [
-            'driver' => 'sqlite', 'database' => ':memory:',
-        ]]);
         (require database_path('migrations/2025_04_22_091310_create_expanded_pages_table.php'))->up();
         config(["session.driver" => "array"]);
         url()->forceRootUrl('http://localhost');

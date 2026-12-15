@@ -118,6 +118,20 @@ test('an incomplete release fails preflight', function () {
     expect(releaseCommand('update', [], ['--check' => true])->getStatusCode())->toBe(1);
 });
 
+test('app probe works directly and through root artisan', function () {
+    $dir = $this->root.'/releases/k16.1';
+    mkdir($dir.'/app/Console/Commands', 0700, true);
+    touch($dir.'/app/Console/Commands/KaikonAppProbe.php');
+    file_put_contents($dir.'/artisan', <<<'PHP'
+<?php
+if ($argv[1] !== 'kaikon-app:probe') exit(1);
+echo json_encode(['version' => 'k16.1', 'database' => 'test', 'pending' => []]);
+PHP);
+    foreach ([false, true] as $viaRoot) {
+        expect(app(ReleaseManager::class)->check('k16.1', $viaRoot)['version'])->toBe('k16.1');
+    }
+});
+
 test('a reinstalled legacy release still supports the former version probe', function () {
     $dir = $this->root.'/releases/k16.1';
     mkdir($dir.'/app/Console/Commands', 0700, true);

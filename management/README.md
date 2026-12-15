@@ -1,20 +1,40 @@
 # Kaikon 共通管理コマンド
 
-管理コマンドは kaikondb 直下で実行します。初回は PHP 8.4.1 以上と Composer を用意し、ルートで次を実行します。
+## 初回インストール方法
+
+初回は `kaikondb/` 直下の `current` に、最初に使う版のディレクトリ名を1行で指定します。`kaikon:update` は現在の版を読み取ってから新版を探すため、初回の設定には使えません。
+
+1. PHP 8.4.1 以上、Composer、Node.js、npm を用意し、管理側と初期版（例 `releases/k16.3/`）を配置します。Web の公開ルートは `share/public/` にします。
+2. `kaikondb/` 直下で次を実行します。`current` が既にある場合は内容を確認し、既存環境の更新には下の「アップデート方法」を使います。
 
 ```powershell
-composer install --working-dir=management
-php artisan kaikon:version
-php artisan list kaikon
+if (-not (Test-Path -LiteralPath ./current)) {
+    Set-Content -LiteralPath ./current -Value 'k16.3' -Encoding ascii
+}
+Get-Content -LiteralPath ./current
 ```
+
+3. [k16.3 の初回インストール方法](../releases/k16.3/README.md#初回インストール方法) に従い、依存関係と共有設定を準備し、DB の初期化と管理者登録を行います。
+4. ルートで `php artisan kaikon:version` を実行し、指定した版が「稼働中」と表示されることを確認します。
+
+## コマンドの実行場所
 
 管理側の依存関係は `management/composer.lock` に固定し、各版の vendor と分離しています。管理コマンドは `management/commands.php` に登録します。ルートの artisan は管理側を先に振り分け、通常の Laravel コマンドとアプリ固有の処理だけを稼働版へ渡します。管理側は `share/.env` を直接読むため、設定変更後はアプリ側の設定キャッシュも更新してください。
 
-`php artisan list kaikon` は稼働版と管理側の一覧をまとめて表示します。稼働版の起動に失敗する場合は `php management/artisan list kaikon` で管理側だけを確認できます。管理操作は通常どおりルートから実行できます。稼働版を検査できない場合の切り戻しでは、管理側の共有設定で DB と APP_KEY を照合し、旧版の起動検査を行います。稼働版名が不正な場合は先に current の内容を確認してください。
+`php artisan list kaikon` は共通管理コマンドを表示します。k16.3 のアプリ固有コマンドは `php artisan list kaikon-app`、両方を含む全一覧は `php artisan list` で確認できます。稼働版の起動に失敗する場合は `php management/artisan list kaikon` で管理側だけを確認できます。管理操作は通常どおりルートから実行できます。稼働版を検査できない場合の切り戻しでは、管理側の共有設定で DB と APP_KEY を照合し、旧版の起動検査を行います。稼働版名が不正な場合は先に current の内容を確認してください。
 
 テストは管理側が `cd management` 後の `php artisan test`、稼働版はルートの `php artisan test` です。両方ともテスト用 SQLite を使用します。
 
-## リリースの配置と切り替え
+## アップデート方法
+
+既存の `current` は手で書き換えません。以下の管理コマンドはすべて `kaikondb/` 直下で実行します。
+
+1. `php artisan kaikon:version` で稼働版を確認します。Web、キュー、定期処理からの書き込みを止め、共有ファイルを変更する前に `php artisan kaikon:backup` を実行します。`php artisan kaikon:backup --verify` で検証し、失敗した場合は更新を中止します。
+2. 下の「新版の配置と事前確認」に従って新版を準備し、`php artisan kaikon:update --check` を実行します。検査結果と未適用のマイグレーションを確認します。
+3. `php artisan kaikon:update` で更新先を選びます。バックアップと互換性、必要なマイグレーション、切り替えの確認に答えると、コマンドが新版の設定キャッシュを作成し、必要な DB 更新を行ってから `current` を切り替えます。
+4. `php artisan kaikon:version` で新版が稼働中であることを確認します。Web 画面とワーカーの動作を確認し、停止した処理を再開します。旧版に戻す場合は `php artisan kaikon:rollback` を使います。**DB と共有ファイルは切り戻しの対象外です。**
+
+### 新版の配置と事前確認
 
 Web の公開ルートは `share/public` のみです。`share/.env`、`share/storage` を各版で共有します。
 Composer と npm の依存関係は各版にインストールします。通常の php artisan コマンドは kaikondb 直下で実行します。特定の版を検証する場合はその版のディレクトリで実行します。各サンプルスクリプトの PRJ_PATH は kaikondb 直下を指定します。
@@ -22,7 +42,7 @@ Composer と npm の依存関係は各版にインストールします。通常
 
 1. 新版を `releases/<新版名>/` として現行版の隣に配置し、依存関係、設定キャッシュ、テストを確認します。
 2. 共有の静的ファイルと DB は両版で使える状態を維持します。SQLite では、ルートの `share/.env` に `DB_CONNECTION=sqlite` と `DB_DATABASE=kaikondb.sqlite` を指定します。ファイル名は `share/database/` を基準に解決し、未指定時も `database.sqlite` を使います。別の場所を使う場合は `DB_DATABASE="C:/data/database.sqlite"` などの絶対パスを指定できます。設定変更後はルートで `php artisan config:cache` を実行します。
-3. 信頼できる版だけを配置し、以下のコマンドを kaikondb 直下で実行します。事前チェックでも配置済みの PHP が実行されます。新版では内部検査コマンド `kaikon:probe` を実装します。共通化前の旧版は版内の `kaikon:version --probe` を使います。共有パス、DB、APP_KEY、未適用のマイグレーションを対象版の別プロセスで検査します。
+3. 信頼できる版だけを配置し、以下のコマンドを kaikondb 直下で実行します。事前チェックでも配置済みの PHP が実行されます。k16.3 では内部検査に `kaikon-app:probe` を使い、従来の `kaikon:probe` にも対応します。共通化前の旧版は版内の `kaikon:version --probe` を使います。共有パス、DB、APP_KEY、未適用のマイグレーションを対象版の別プロセスで検査します。
 
 | コマンド | 動作 |
 | --- | --- |
@@ -72,3 +92,13 @@ MySQL では `mysqldump` を PATH に置いてください。Windows の標準�
 
 途中でエラーが発生すると退避データから自動復旧を試みます。MySQL の SQL インポートや複数ファイルの更新は一括で取り消せません。電源断、強制終了、自動復旧失敗時は公開を止めたまま退避 ID を確認してください。稼働版が起動できないときは、ファイル方式の場合に限り `php management/artisan down` で共有メンテナンスに入れます。復元先のリリース自体は起動できる必要があります。更新処理との自動連携は行いません。
 
+
+## 管理者の登録と交代
+
+共有DBのマイグレーションとロール投入後、kaikondb 直下で `php artisan kaikon:admin` を実行します。share/.env の ADMIN_NAME、ADMIN_EMAIL、APP_URL、APP_KEY、メール設定を確認してください。初期パスワードは端末に表示されます。認証メールは即時送信し、認証リンクは Web 側の /verify-email/{id}/{hash} で処理します。メール送信に失敗しても登録は残ります。
+
+交代時は `php artisan kaikon:admin --recover` を実行し、対象IDと新しいアドレスを入力してメールの確認コードを照合します。選択した旧管理者のアカウントを無効化します。
+
+管理者登録はキューワーカーを起動しません。通常の非同期処理には別途 Release の `php artisan queue:work --tries=3` を運用してください。
+
+標準の queue:work は share/storage/framework/queue-worker-<PID>.pid を実行中に作成します。強制終了でファイルが残った場合、復元前に該当プロセスが停止していることを確認してください。旧版の PID ファイルも復元の停止条件です。

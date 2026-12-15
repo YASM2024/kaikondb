@@ -6,9 +6,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-class ReleaseProbe extends Command
+class KaikonAppProbe extends Command
 {
-    protected $signature = 'kaikon:probe';
+    protected $signature = 'kaikon-app:probe';
 
     protected $hidden = true;
 

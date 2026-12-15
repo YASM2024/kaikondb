@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\Looping;
@@ -12,8 +13,6 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     public const QUEUE_HEARTBEAT_FILE = 'kaikon/queue-worker-heartbeat.txt';
-
-    public const QUEUE_WORKER_PID_FILE = 'kaikon/queue-worker.pid';
 
     public function register(): void
     {
@@ -26,6 +25,18 @@ class AppServiceProvider extends ServiceProvider
         $this->loadThemeViews();
 
         Blade::componentNamespace('App\\View\\Components', 'kaikon');
+
+        // Restore must also detect standard workers, including concurrent processes.
+        Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+            if ($event->command !== 'queue:work') {
+                return;
+            }
+            $path = storage_path('framework/queue-worker-'.getmypid().'.pid');
+            if (file_put_contents($path, (string) getmypid()) === false) {
+                throw new \RuntimeException('ワーカーの PID を記録できません。');
+            }
+            register_shutdown_function(static fn () => @unlink($path));
+        });
 
         $heartbeat = function (): void {
             $path = storage_path('app/'.self::QUEUE_HEARTBEAT_FILE);

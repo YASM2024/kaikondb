@@ -69,6 +69,7 @@ final class RestoreManager
     public function requireMaintenance(): void
     {
         if (! is_file($this->backups->share().'/storage/framework/down')
+            || glob($this->backups->share().'/storage/framework/queue-worker-*.pid') !== []
             || is_file($this->backups->share().'/storage/app/kaikon/queue-worker.pid')) {
             throw new RuntimeException('ワーカーと定期処理を停止し、php artisan down を実行してください。');
         }

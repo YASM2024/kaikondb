@@ -66,11 +66,14 @@ final class ReleaseManager
         if (! is_writable($this->root) || ! is_writable($dir.'/bootstrap/cache')) {
             throw new RuntimeException('ルートまたは bootstrap/cache に書き込めません。');
         }
-        // Releases predating management expose the probe through their own version command.
-        $legacy = ! is_file($dir.'/app/Console/Commands/ReleaseProbe.php')
-            && is_file($dir.'/app/Console/Commands/KaikonVersion.php');
-        $process = $this->run($viaRoot ? $this->root : $dir,
-            $legacy ? ['kaikon:version', '--probe'] : ['kaikon:probe']);
+        $commands = $dir.'/app/Console/Commands';
+        $probe = match (true) {
+            is_file($commands.'/KaikonAppProbe.php') => ['kaikon-app:probe'],
+            is_file($commands.'/ReleaseProbe.php') => ['kaikon:probe'],
+            is_file($commands.'/KaikonVersion.php') => ['kaikon:version', '--probe'],
+            default => ['kaikon:probe'],
+        };
+        $process = $this->run($viaRoot ? $this->root : $dir, $probe);
         $report = json_decode(trim($process), true);
         if (($report['version'] ?? null) !== $name || ! is_array($report['pending'] ?? null)
             || ! is_string($report['database'] ?? null)) {

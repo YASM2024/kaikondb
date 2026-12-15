@@ -7,7 +7,7 @@ use App\Support\HomePhotoMosaic;
 
 class BuildHomePhotoMosaicCommand extends Command
 {
-    protected $signature = 'kaikon:build-home-mosaic';
+    protected $signature = 'kaikon-app:photo-mosaic';
 
     protected $description = 'トップページの背景モザイク（デスクトップ用とスマホ用）を生成する';
 

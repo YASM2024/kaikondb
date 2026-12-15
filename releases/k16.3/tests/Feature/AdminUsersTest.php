@@ -11,9 +11,7 @@ class AdminUsersTest extends TestCase
 {
     public function test_management_tabs_profile_and_assignments(): void
     {
-        config(['app.key' => bin2hex(random_bytes(16)), 'database.default' => 'admin_test', 'database.connections.admin_test' => [
-            'driver' => 'sqlite', 'database' => ':memory:',
-        ], 'session.driver' => 'array', 'cache.default' => 'array']);
+        config(['app.key' => bin2hex(random_bytes(16)), 'session.driver' => 'array', 'cache.default' => 'array']);
         url()->forceRootUrl('http://localhost');
         $this->app['env'] = 'testing';
         foreach (['create_users_table', 'add_cols_to_users_table', 'create_roles_table', 'create_profile_table',

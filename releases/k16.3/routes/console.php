@@ -9,7 +9,7 @@ use Database\Seeders\JournalSeeder;
 use Database\Seeders\SpecimenTestSeeder;
 use Database\Seeders\UserSeeder;
 
-Artisan::command('kaikon:test', function () {
+Artisan::command('kaikon-app:test', function () {
     if (! app()->environment('local', 'testing')) {
         $this->error('テストデータの登録は local・testing 環境で実行してください。');
 

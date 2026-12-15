@@ -8,7 +8,7 @@ PHP_PATH=$(which php)
 
 cd "$PRJ_PATH" || exit 1
 
-$PHP_PATH "$PRJ_PATH/artisan" kaikon:queue-work \
+$PHP_PATH "$PRJ_PATH/artisan" queue:work --tries=3 \
   --sleep=1 \
   --stop-when-empty \
   >> "$PRJ_PATH/share/storage/logs/queue.log" 2>&1

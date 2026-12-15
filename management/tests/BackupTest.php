@@ -24,16 +24,13 @@ beforeEach(function () {
     $this->manager = new BackupManager(new BackupDatabase, $share);
     $this->app->instance(BackupManager::class, $this->manager);
     $this->app->instance(ReleaseManager::class, new ReleaseManager($this->root));
-    config(['database.default' => 'backup_test', 'database.connections.backup_test' => [
-        'driver' => 'sqlite', 'database' => ':memory:',
-    ]]);
     DB::statement('CREATE TABLE migrations (id INTEGER PRIMARY KEY)');
     DB::statement('CREATE TABLE records (id INTEGER PRIMARY KEY, title TEXT)');
     DB::statement("INSERT INTO records VALUES (1, 'sample')");
 });
 
 afterEach(function () {
-    DB::purge('backup_test');
+    DB::purge();
     File::deleteDirectory($this->root);
 });
 
@@ -122,15 +119,15 @@ test('mysql verification counts individual dump rows and detects truncation', fu
 });
 
 test('a file-backed SQLite snapshot includes committed WAL data and works after the source is removed', function () {
-    DB::purge('backup_test');
+    DB::purge();
     $file = $this->root.'/fixture.sqlite';
     touch($file);
-    config(['database.connections.backup_test.database' => $file]);
+    config(['database.connections.'.config('database.default').'.database' => $file]);
     DB::statement('PRAGMA journal_mode=WAL');
     DB::statement('CREATE TABLE migrations (id INTEGER PRIMARY KEY)');
     DB::statement('INSERT INTO migrations VALUES (1)');
     $id = $this->manager->create('k16.2');
-    DB::purge('backup_test');
+    DB::purge();
     unlink($file);
     expect($this->manager->verify($id)['database']['tables']['migrations'])->toBe(1);
 });

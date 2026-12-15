@@ -31,7 +31,7 @@ if (!chdir($base)) {
     throw new RuntimeException('Cannot enter active release');
 }
 
-// Add the five signatures to the combined listing without loading two vendors.
+// Add the management signatures to the combined listing without loading two vendors.
 if ($command === 'list') {
     $loader = require $base.'/vendor/autoload.php';
     $loader->addPsr4('Management\\Commands\\', __DIR__.'/management/Commands');

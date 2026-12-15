@@ -8,7 +8,7 @@ SET PHP_PATH=C:\php\php.exe
 
 cd /d %PRJ_PATH%
 
-%PHP_PATH% artisan kaikon:queue-work ^
+%PHP_PATH% artisan queue:work --tries=3 ^
   --sleep=1 ^
   --max-jobs=20 ^
   --max-time=50 ^

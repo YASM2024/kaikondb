@@ -56,9 +56,7 @@ PHP);
     $this->app->instance(ReleaseManager::class, new ReleaseManager($root));
     $db = $share.'/database/database.sqlite';
     touch($db);
-    config(['database.default' => 'restore_fixture', 'database.connections.restore_fixture' => [
-        'driver' => 'sqlite', 'database' => $db,
-    ]]);
+    config(['database.connections.'.config('database.default').'.database' => $db]);
     DB::statement('PRAGMA journal_mode=WAL');
     DB::statement('CREATE TABLE migrations (id INTEGER PRIMARY KEY)');
     DB::statement('CREATE TABLE records (name TEXT)');
@@ -76,7 +74,7 @@ PHP);
 });
 
 afterEach(function () {
-    DB::purge('restore_fixture');
+    DB::purge();
     File::deleteDirectory($this->root);
 });
 
@@ -111,6 +109,7 @@ test('check only and cancellation do not create backups or change live data', fu
 test('restore stops before writing on failed preconditions', function (string $case) {
     match ($case) {
         'maintenance' => unlink($this->share.'/storage/framework/down'),
+        'standard-worker' => touch($this->share.'/storage/framework/queue-worker-123.pid'),
         'worker' => touch($this->share.'/storage/app/kaikon/queue-worker.pid'),
         'hot' => touch($this->share.'/public/hot'),
         'key' => unlink($this->share.'/.backup-key'),
@@ -122,7 +121,7 @@ test('restore stops before writing on failed preconditions', function (string $c
     expect(runFixtureRestore(['yes'], ['id' => $this->id])->getStatusCode())->toBe(1)
         ->and(DB::table('records')->value('name'))->toBe('new')
         ->and($this->backups->ids())->toHaveCount(1);
-})->with(['maintenance', 'worker', 'hot', 'key', 'tamper', 'db', 'release', 'id']);
+})->with(['maintenance', 'standard-worker', 'worker', 'hot', 'key', 'tamper', 'db', 'release', 'id']);
 
 test('failed safety backup prevents overwriting files and the database', function () {
     DB::statement('DROP TABLE migrations');

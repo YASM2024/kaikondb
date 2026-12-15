@@ -13,7 +13,7 @@
 
 <x-kaikon::app-layout>
     <x-slot:additionalStyles>
-        <link rel="stylesheet" href="{{ url('/themes/default/css/masters.css') }}">
+        <link rel="stylesheet" href="{{ url('/themes/default/css/masters.css') }}?v={{ filemtime(public_path('themes/default/css/masters.css')) }}">
         {{ $styles ?? '' }}
     </x-slot:additionalStyles>
 

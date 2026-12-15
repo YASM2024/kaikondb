@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Console\Commands;
+namespace Management\Commands;
 
-use App\Models\Role;
-use App\Models\RoleUser;
-use App\Models\User;
+use Management\Services\Role;
+use Management\Services\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,18 +17,18 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
-class KaikonInit extends Command
+class KaikonAdmin extends Command
 {
     private const ADMIN_ROLES = ['Administrator', 'Developer', 'Moderator', 'User'];
 
     protected $signature = 'kaikon:admin
-        {--recover : 既存の管理者を無効化し、新しい管理者を登録する}
-        {--no-queue-worker : email_queue=1 のときでも queue worker を起動しない}';
+        {--recover : 既存の管理者を無効化し、新しい管理者を登録する}';
 
     protected $description = '初期管理者を登録します。--recover で既存の管理者を交代できます。';
 
     public function handle(): int
     {
+        config(['auth.providers.users.model' => User::class]);
         try {
             return $this->option('recover') ? $this->recoverAdministrator() : $this->initializeAdministrator();
         } catch (ValidationException $exception) {
@@ -48,7 +47,7 @@ class KaikonInit extends Command
 
         $user = DB::transaction(function () use ($email, $password) {
             $roles = $this->lockAdministratorRoles();
-            if (RoleUser::where('role_id', $roles['Administrator'])->exists()) {
+            if (DB::table('role_user')->where('role_id', $roles['Administrator'])->exists()) {
                 throw ValidationException::withMessages(['administrator' => '管理者は登録済みです。強制変更には --recover を指定してください。']);
             }
 
@@ -60,12 +59,17 @@ class KaikonInit extends Command
         $this->info('管理者の初期化が完了しました。');
         $this->output->writeln('パスワード: '.$password, OutputInterface::OUTPUT_RAW);
         try {
+            // Only generate the signed URL here. The web application handles the request.
+            $routes = app('router')->getRoutes();
+            if (! $routes->getByName('verification.verify')) {
+                app('router')->get('verify-email/{id}/{hash}', fn () => abort(404))->name('verification.verify');
+                $routes->refreshNameLookups();
+            }
             $user->notifyNow(new VerifyEmail());
             $this->info('認証メールを送信しました。');
         } catch (Throwable) {
             $this->warn('認証メールの送信に失敗しました。メール設定を確認してください。');
         }
-        $this->startQueueWorker();
 
         return self::SUCCESS;
     }
@@ -244,45 +248,5 @@ class KaikonInit extends Command
     private function consoleText(string $value): string
     {
         return OutputFormatter::escape(preg_replace('/[\p{C}\p{Zl}\p{Zp}]/u', '', $value) ?? '');
-    }
-
-    /**
-     * メールがキュー送信設定の場合のみ、初期設定用に worker を回す（ジョブが空になったら終了）。
-     */
-    private function startQueueWorker(): void
-    {
-        if ((int) config('kaikon.FEATURES.jobs.email_queue', 0) !== 1) {
-            return;
-        }
-        if ((bool) $this->option('no-queue-worker') === true) {
-            return;
-        }
-
-        $artisanPath = base_path('artisan');
-        if (!is_string($artisanPath) || !is_file($artisanPath)) {
-            $this->warn('WARN: artisan が見つからないため、queue worker を起動できませんでした。');
-            return;
-        }
-
-        $php = defined('PHP_BINARY') ? PHP_BINARY : 'php';
-        $args = [
-            $php,
-            $artisanPath,
-            'kaikon:queue-work',
-            '--stop-when-empty',
-            '--sleep=1',
-            '--tries=3',
-        ];
-
-        if (PHP_OS_FAMILY === 'Windows') {
-            $cmd = 'cmd /c start "" /B ' . implode(' ', array_map('escapeshellarg', $args));
-            @pclose(@popen($cmd, 'r'));
-            $this->info('INFO: queue worker をバックグラウンド起動しました（ジョブが空になったら終了します）。');
-            return;
-        }
-
-        $cmd = implode(' ', array_map('escapeshellarg', $args)) . ' > /dev/null 2>&1 &';
-        @exec($cmd);
-        $this->info('INFO: queue worker をバックグラウンド起動しました（ジョブが空になったら終了します）。');
     }
 }

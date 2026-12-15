@@ -42,7 +42,7 @@ const fs = require('node:fs');
                 });
                 for (const colors of patterns) {
                     assert.equal(colors[0], 'rgba(0, 0, 0, 0)');
-                    assert.notEqual(colors[1], colors[0]);
+                    assert.equal(colors[1], 'rgb(233, 236, 239)');
                     colors.forEach((color, i) => assert.equal(color, colors[i % 2]));
                 }
             }

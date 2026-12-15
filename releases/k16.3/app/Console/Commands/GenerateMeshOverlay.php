@@ -10,7 +10,7 @@ use RuntimeException;
 
 class GenerateMeshOverlay extends Command
 {
-    protected $signature = 'kaikon:generate-mesh-overlay
+    protected $signature = 'kaikon-app:generate-mesh-overlay
         {prefecture? : 都道府県 ID（1-47）。未指定時は config kaikon.PPREFECTURE}
         {--maps-dir= : maps ディレクトリ（既定: public/maps）}
     ';

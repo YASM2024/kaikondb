@@ -16,16 +16,13 @@ final class IsolatedDatabase
         config([
             'app.key' => 'base64:'.base64_encode(random_bytes(32)),
             'cache.default' => 'array',
-            'database.default' => 'sqlite',
-            'database.connections.sqlite.url' => null,
-            'database.connections.sqlite.database' => ':memory:',
             'filesystems.default' => 'local',
             'kaikon.TRUSTED_IPS' => ['127.0.0.1'],
             'session.driver' => 'array',
         ]);
 
-        DB::purge('sqlite');
-        $test->artisan('migrate', ['--database' => 'sqlite', '--force' => true])->assertSuccessful();
+        DB::purge();
+        $test->artisan('migrate', ['--force' => true])->assertSuccessful();
     }
 
     public static function userWithRole(string $name, string $code): User
