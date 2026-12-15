@@ -114,6 +114,7 @@ MAIL_FROM_ADDRESS="hello@example.com"
 ```
 
 - マイグレーションと初期化を行います。
+  以下の5つのコマンドは、ビルド時と同じ `kaikondb/releases/k16.3` ディレクトリで実行します。
 
 ```
 php artisan key:generate
