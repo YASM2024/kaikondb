@@ -119,14 +119,14 @@ MAIL_FROM_ADDRESS="hello@example.com"
 php artisan key:generate
 php artisan migrate
 php artisan db:seed
-php artisan kaikon:init
+php artisan kaikon:admin
 php artisan kaikon:queue-work
 
 ```
 
-検証用のユーザー、雑誌、標本が必要な場合は、`local` または `testing` 環境で `db:seed` の後に `php artisan kaikon:test` を実行します。検証用の管理者は `kaikon-admin@example.test` です。実環境の最初の管理者は `kaikon:init` で作成します。
+検証用のユーザー、雑誌、標本が必要な場合は、`local` または `testing` 環境で `db:seed` の後に `php artisan kaikon:test` を実行します。検証用の管理者は `kaikon-admin@example.test` です。実環境の最初の管理者は `kaikon:admin` で作成します。
 
-管理者を強制変更する場合は、サーバーの端末で `php artisan kaikon:init --recover` を実行します。表示された管理者の ID を選び、複数の場合は `1,2,3` のように入力します。新しいメールアドレスに届いた確認コードを10分以内に入力し、変更対象を確認してから実行します。実際に配送できるメール設定が必要です。
+管理者を強制変更する場合は、サーバーの端末で `php artisan kaikon:admin --recover` を実行します。表示された管理者の ID を選び、複数の場合は `1,2,3` のように入力します。新しいメールアドレスに届いた確認コードを10分以内に入力し、変更対象を確認してから実行します。実際に配送できるメール設定が必要です。
 
 強制変更の完了後、新管理者の初期パスワードが端末に一度だけ表示されます。選択した旧管理者は無効化され、標本と操作履歴は元のユーザー ID に紐づいたまま保持されます。
 

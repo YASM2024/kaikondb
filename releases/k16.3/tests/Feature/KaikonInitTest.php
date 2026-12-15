@@ -12,18 +12,30 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Console\Tester\CommandTester;
 
-test('the default seed leaves creation of the first administrator to init', function () {
+test('kaikon:admin registers the configured address and sends verification immediately', function () {
+    $this->seed(RoleSeeder::class);
+    Notification::fake();
+    config(['kaikon.Email' => 'first@example.com', 'kaikon.FEATURES.jobs.email_queue' => 1]);
+
+    $this->artisan('kaikon:admin', ['--no-queue-worker' => true])->assertSuccessful();
+
+    $user = User::where('email', 'first@example.com')->sole();
+    expect($user->isAdmin())->toBeTrue();
+    Notification::assertSentTo($user, Illuminate\Auth\Notifications\VerifyEmail::class);
+});
+
+test('the default seed leaves creation of the first administrator to kaikon:admin', function () {
     $this->seed(DatabaseSeeder::class);
     $this->assertDatabaseCount('users', 0);
     $this->assertDatabaseCount('specimens', 0);
     $this->assertDatabaseHas('profiles', ['user_id' => -1]);
 
     Notification::fake();
-    $this->artisan('kaikon:init', ['--no-queue-worker' => true])->assertSuccessful();
+    $this->artisan('kaikon:admin', ['--no-queue-worker' => true])->assertSuccessful();
     $administrator = User::sole();
     expect($administrator->isAdmin())->toBeTrue();
     expect($administrator->hasVerifiedEmail())->toBeFalse();
-    $this->artisan('kaikon:init', ['--no-queue-worker' => true])->assertFailed();
+    $this->artisan('kaikon:admin', ['--no-queue-worker' => true])->assertFailed();
     expect(User::sole()->id)->toBe($administrator->id);
 });
 

@@ -22,11 +22,11 @@ class KaikonInit extends Command
 {
     private const ADMIN_ROLES = ['Administrator', 'Developer', 'Moderator', 'User'];
 
-    protected $signature = 'kaikon:init
+    protected $signature = 'kaikon:admin
         {--recover : 既存の管理者を無効化し、新しい管理者を登録する}
         {--no-queue-worker : email_queue=1 のときでも queue worker を起動しない}';
 
-    protected $description = 'システムの初期化または管理者の強制変更を行います。';
+    protected $description = '初期管理者を登録します。--recover で既存の管理者を交代できます。';
 
     public function handle(): int
     {

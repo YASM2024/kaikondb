@@ -35,7 +35,7 @@ test('the real root CLI boots management without consulting the broken release',
         foreach (['kaikon:update', 'kaikon:rollback', 'kaikon:restore'] as $name) {
             expect($run(['help', $name])->getExitCode())->toBe(0);
         }
-        expect($run(['kaikon:init'])->getExitCode())->toBe(42)
+        expect($run(['kaikon:admin'])->getExitCode())->toBe(42)
             ->and($run(['migrate:status'])->getExitCode())->toBe(42);
     } finally {
         File::deleteDirectory($root);
