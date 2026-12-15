@@ -35,6 +35,14 @@ code {
   cursor: pointer;
 }
 
+#admin-users-app #managementRows tr[data-status="0"] > td {
+  --bs-table-bg: var(--bs-secondary-bg, #e9ecef);
+}
+
+#admin-users-app .actionButton:disabled {
+  opacity: 0.5;
+}
+
 .actionIcons {
   display: inline-flex;
   justify-content: flex-end;

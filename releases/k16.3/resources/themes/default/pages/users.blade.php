@@ -1,4 +1,4 @@
-<x-kaikon::masters.page header="ユーザ・ロール・タグ管理" script="/js/components/admin/users/index.js" script-version="20261214-2">
+<x-kaikon::masters.page header="ユーザ・ロール・タグ管理" script="/js/components/admin/users/index.js" script-version="20261215-2">
     @php
         $tabs = ['users' => 'ユーザ', 'roles' => 'ロール', 'tags' => 'タグ'];
         $tab = array_key_exists((string) request('tab'), $tabs) ? request('tab') : 'users';
@@ -42,48 +42,50 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light"><tr>
                         @foreach($tab === 'users' ? ['ユーザ名', '表示名', 'ロール', '担当タグ', '状態', '操作'] : ['ID', $tabs[$tab].'名', '所属ユーザ', '操作'] as $heading)
-                            <th class="text-nowrap p-3">{{ $heading }}</th>
+                            <th @class(['text-nowrap p-3', 'd-none d-lg-table-cell' => $heading === '表示名'])>{{ $heading }}</th>
                         @endforeach
                     </tr></thead>
                     <tbody id="managementRows">
                     @if($tab === 'users')
                         @foreach($users as $user)
                             <tr data-status="{{ $user->email_verified_at ? (int) $user->is_active : 'pending' }}">
-                                <td class="p-3">{{ $user->name }}</td>
-                                <td class="p-3">{{ $user->profile?->show_name ?? '—' }}</td>
+                                <td class="p-3 text-break">
+                                    {{ $user->name }}
+                                    @if(filled($user->profile?->show_name))
+                                        <small class="d-block d-lg-none text-secondary">（{{ $user->profile->show_name }}）</small>
+                                    @endif
+                                </td>
+                                <td class="p-3 d-none d-lg-table-cell">{{ $user->profile?->show_name ?? '—' }}</td>
                                 <td class="p-3">{{ $user->roles->implode('name', ' / ') }}</td>
                                 <td class="p-3">{{ $user->tags->implode('name', '、') }}</td>
                                 <td class="p-3 text-nowrap">
                                     @if($user->email_verified_at)
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input form-check-custom" id="index-{{ $user->id }}" type="checkbox" role="switch"
-                                                @checked($user->is_active) @disabled($user->id == auth()->id())>
-                                            <label for="index-{{ $user->id }}">{{ $user->is_active ? '有効' : '無効' }}</label>
-                                        </div>
+                                        @php
+                                            $action = $user->is_active ? '無効化' : '再有効化';
+                                        @endphp
+                                        <button type="button" data-toggle-user="{{ $user->id }}"
+                                            class="actionButton {{ $user->is_active ? 'text-danger' : 'text-success' }} {{ $user->id == auth()->id() ? 'opacity-50' : '' }}"
+                                            title="{{ $action }}" aria-label="{{ $action }}" @disabled($user->id == auth()->id())>
+                                            <i class="bi {{ $user->is_active ? 'bi-slash-circle' : 'bi-arrow-clockwise' }}"></i>
+                                            <span class="actionLabel">{{ $action }}</span>
+                                        </button>
                                     @else
                                         未認証
                                     @endif
                                 </td>
-                                <td class="p-3"><button class="btn btn-sm btn-outline-primary text-nowrap" data-user-id="{{ $user->id }}">編集</button></td>
+                                <td class="p-3">
+                                    <button type="button" class="actionButton text-secondary" data-user-id="{{ $user->id }}" title="編集" aria-label="編集">
+                                        <i class="bi bi-pencil"></i>
+                                        <span class="actionLabel">編集</span>
+                                    </button>
+                                </td>
                             </tr>
                         @endforeach
                     @else
                         @foreach($items as $item)
                             <tr>
                                 <td class="p-3">{{ $item->code ?? $item->id }}</td>
-                                <td class="p-3">
-                                    @if($tab === 'tags')
-                                        <div class="d-flex gap-2">
-                                            <form method="post" class="d-flex gap-2" action="{{ route('admin.tags.save', $item) }}">
-                                                @csrf
-                                                <input class="form-control form-control-sm" style="min-width:10rem" name="name" aria-label="タグ名" value="{{ $item->name }}" maxlength="255" required>
-                                                <button class="btn btn-sm btn-outline-primary text-nowrap">保存</button>
-                                            </form>
-                                        </div>
-                                    @else
-                                        {{ $item->name }}
-                                    @endif
-                                </td>
+                                <td class="p-3">{{ $item->name }}</td>
                                 <td class="p-3">
                                     @forelse($users->filter(fn ($user) => $user->{$tab}->contains($item)) as $member)
                                         <button class="btn btn-sm btn-outline-secondary mb-1" data-user-id="{{ $member->id }}">{{ $member->name }}</button>
@@ -96,11 +98,22 @@
                                         $inUse = ($tab === 'roles' ? $usedRoleIds : $usedTagIds)->has($item->id);
                                         $protected = $tab === 'roles' && $item->isSystemRole();
                                     @endphp
-                                    <form method="post" action="{{ route('admin.'.$tab.'.delete', $item) }}"
+                                    @if($tab === 'tags')
+                                        <button type="button" class="actionButton text-secondary" title="編集" aria-label="編集"
+                                                data-bs-toggle="modal" data-bs-target="#createModal"
+                                                data-tag-url="{{ route('admin.tags.save', $item) }}" data-tag-name="{{ $item->name }}">
+                                            <i class="bi bi-pencil"></i>
+                                            <span class="actionLabel">編集</span>
+                                        </button>
+                                    @endif
+                                    <form class="d-inline" method="post" action="{{ route('admin.'.$tab.'.delete', $item) }}"
                                           onsubmit="return confirm('この{{ $tabs[$tab] }}を削除しますか？')">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="btn btn-sm btn-outline-danger" @disabled($inUse || $protected)>削除</button>
+                                        <button type="submit" class="actionButton text-danger" title="削除" aria-label="削除" @disabled($inUse || $protected)>
+                                            <i class="bi bi-trash"></i>
+                                            <span class="actionLabel">削除</span>
+                                        </button>
                                         @if($inUse || $protected)
                                             <small class="text-secondary">{{ $protected ? '標準ロール' : '使用中' }}</small>
                                         @endif

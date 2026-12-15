@@ -30,7 +30,7 @@ test('custom roles can be assigned and deleted only after unassignment', functio
     $member = User::factory()->create();
     $this->post('/admin/users/'.$member->id, ['roles' => ['075']])->assertJson(['res' => 0]);
     $this->get('/admin/users?tab=roles')->assertOk()->assertSee('id="role-075"', false)
-        ->assertSeeInOrder([route('admin.roles.delete', $role), 'disabled>削除', '使用中'], false);
+        ->assertSeeInOrder([route('admin.roles.delete', $role), 'disabled>', 'bi-trash', '削除', '使用中'], false);
     $this->delete('/admin/roles/'.$role->id)->assertSessionHasErrors('role');
     $this->post('/admin/users/'.$member->id, ['roles' => ['999']])->assertJson(['res' => 1]);
     expect($member->roles->pluck('code')->all())->toBe(['075']);
@@ -57,7 +57,7 @@ test('assigned tags survive deletion requests and duplicate errors reopen the mo
     $this->from('/admin/users?tab=tags')->post('/admin/tags', ['name' => '地域'])
         ->assertSessionHasErrorsIn('createTag', 'name');
     $response = $this->get('/admin/users?tab=tags')->assertOk()->assertSee('data-reopen', false)
-        ->assertSeeInOrder([route('admin.tags.delete', $tag), 'disabled>削除', '使用中'], false);
+        ->assertSeeInOrder(['data-tag-url', route('admin.tags.delete', $tag), 'disabled>', 'bi-trash', '削除', '使用中'], false);
     if ($dir = getenv('KAIKON_E2E_HTML')) {
         file_put_contents($dir.'/invalid.html', $response->getContent());
     }

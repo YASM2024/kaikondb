@@ -325,17 +325,19 @@ export function initAdminUsersPage(root) {
     }
 
     onReady(() => {
-        document.querySelectorAll('.form-check-custom').forEach(ele => {
-            ele.addEventListener('change', () => updateActiveUser(ele, !ele.checked));
+        root.querySelectorAll('[data-toggle-user]').forEach(button => {
+            button.addEventListener('click', () => updateActiveUser(button));
         });
     });
 
-    function updateActiveUser(ele, prevState) {
-        const userId = ele.id.split('-').pop();
-        const url = `${apiBase}/${userId}`;
+    function updateActiveUser(button) {
+        const row = button.closest('tr');
+        const active = row.dataset.status === '0';
+        const url = `${apiBase}/${button.dataset.toggleUser}`;
+        button.disabled = true;
 
         const body = new FormData();
-        body.append('is_active', ele.checked);
+        body.append('is_active', active);
 
         fetchWithTimeout(url, {
             method: 'POST',
@@ -349,17 +351,24 @@ export function initAdminUsersPage(root) {
             .then((res) => res.json())
             .then((data) => {
                 if (data.res === 0) {
-                    const label = ele.closest('.form-check').querySelector('label');
-                    ele.closest('tr').dataset.status = ele.checked ? '1' : '0';
+                    row.dataset.status = active ? '1' : '0';
+                    const action = active ? '無効化' : '再有効化';
+                    button.title = action;
+                    button.setAttribute('aria-label', action);
+                    button.querySelector('.actionLabel').textContent = action;
+                    button.querySelector('i').className = active ? 'bi bi-slash-circle' : 'bi bi-arrow-clockwise';
+                    button.classList.toggle('text-danger', active);
+                    button.classList.toggle('text-success', !active);
                     root.dispatchEvent(new Event('statusUpdated'));
-                    label.textContent = ele.checked ? '有効' : '無効';
                 } else {
                     throw new Error();
                 }
             })
             .catch(() => {
                 alert('更新に失敗しました。');
-                ele.checked = prevState;
+            })
+            .finally(() => {
+                button.disabled = false;
             });
     }
 

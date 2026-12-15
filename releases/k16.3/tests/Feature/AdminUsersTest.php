@@ -16,6 +16,7 @@ class AdminUsersTest extends TestCase
         $this->app['env'] = 'testing';
         foreach (['create_users_table', 'add_cols_to_users_table', 'create_roles_table', 'create_profile_table',
             'create_role_user_table', 'create_tags_table', 'create_tag_user_table', 'create_user_login_logs_table',
+            'create_literatures_table', 'create_photos_table', 'create_records_table', 'create_specimens_table',
             'create_expanded_pages_table'] as $migration) {
             (require glob(database_path("migrations/*_$migration.php"))[0])->up();
         }
@@ -37,5 +38,7 @@ class AdminUsersTest extends TestCase
         foreach (['users', 'roles', 'tags'] as $tab) {
             $this->get("/admin/users?tab=$tab")->assertOk()->assertSee('managementRows')->assertSee('Moderator');
         }
+        $this->deleteJson("/admin/users/$member->id/purge")->assertJson(['res' => 0]);
+        $this->assertSoftDeleted($member);
     }
 }
