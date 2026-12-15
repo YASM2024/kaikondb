@@ -7,11 +7,20 @@
 1. PHP 8.4.1 以上、Composer、Node.js、npm を用意し、管理側と初期版（例 `releases/k16.3/`）を配置します。Web の公開ルートは `share/public/` にします。
 2. `kaikondb/` 直下で次を実行します。`current` が既にある場合は内容を確認し、既存環境の更新には下の「アップデート方法」を使います。
 
-```powershell
-if (-not (Test-Path -LiteralPath ./current)) {
-    Set-Content -LiteralPath ./current -Value 'k16.3' -Encoding ascii
-}
-Get-Content -LiteralPath ./current
+以下の Windows 用コマンドはコマンドプロンプトで実行します。既存の `current` は上書きしません。
+
+[Windowsの場合]
+
+```bat
+if not exist current >current echo k16.3
+type current
+```
+
+[Linuxの場合]
+
+```sh
+if [ ! -e current ]; then echo k16.3 > current; fi
+cat current
 ```
 
 3. [k16.3 の初回インストール方法](../releases/k16.3/README.md#初回インストール方法) に従い、依存関係と共有設定を準備し、DB の初期化と管理者登録を行います。
@@ -59,7 +68,7 @@ Composer と npm の依存関係は各版にインストールします。通常
 
 kaikondb 直下で実行します。更新前は Web とキュー、定期処理による書き込みを止めてください。更新コマンドとバックアップは同時に実行できません。バックアップ単体ではアプリの書き込みを停止しません。
 
-```powershell
+```
 php artisan kaikon:backup
 php artisan kaikon:backup --list
 php artisan kaikon:backup --verify

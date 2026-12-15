@@ -65,7 +65,7 @@ Web の公開ルートは `share/public` です。`share/.env`、`share/storage`
 
 ホーム画面を開いても画像は生成されません。画像がない場合やすぐに更新したい場合は、`releases/k16.3/` で次のコマンドを実行します。k16.3 が稼働版の場合は `kaikondb/` 直下でも実行できます。
 
-```powershell
+```
 php artisan kaikon-app:photo-mosaic
 ```
 
@@ -79,18 +79,31 @@ k16.3 ではユーザー ID 1 の承認済み写真を ID の降順に使い、P
 
 1. プロジェクトを展開し、`kaikondb/` 直下で `current` を作成します。既にある場合は内容が `k16.3` であることを確認してから次に進みます。
 
-```powershell
-if (-not (Test-Path -LiteralPath ./current)) {
-    Set-Content -LiteralPath ./current -Value 'k16.3' -Encoding ascii
-}
-Get-Content -LiteralPath ./current
+以下の Windows 用コマンドはコマンドプロンプトで実行します。既存の `current` は上書きしません。
+
+[Windowsの場合]
+
+```bat
+if not exist current >current echo k16.3
+type current
 ```
 
-2. ルートで管理側の依存関係を導入し、版のディレクトリに移動してアプリをビルドします。
+[Linuxの場合]
 
-```powershell
-composer install --working-dir=management
-Set-Location releases/k16.3
+```sh
+if [ ! -e current ]; then echo k16.3 > current; fi
+cat current
+```
+
+2. ルートから順に実行し、管理側とアプリ側の依存関係をそれぞれ導入してアプリをビルドします。
+
+```
+cd management
+composer install
+cd ..
+
+cd releases
+cd k16.3
 composer install
 npm ci
 npm run build
@@ -99,13 +112,27 @@ npm run build
 PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。
 初期データの自治体CSVは `database/seeders/data/000925835.csv` です。地点のCSVを追加する場合は、同じディレクトリでファイル名を `*landmarks*.csv` に合わせます。
 
-3. `releases/k16.3/` で共有設定を準備します。接続先の空の DB を用意し、`share/.env` の `APP_URL`、DB、管理者、メール設定を環境に合わせて編集します。
+3. `releases/k16.3/` からルートに戻り、`share` に移動します。`.env` がない場合だけ `.env.example` をコピーします。
 
-```powershell
-if (-not (Test-Path -LiteralPath ../../share/.env)) {
-    Copy-Item ../../share/.env.example ../../share/.env
-}
 ```
+cd ..
+cd ..
+cd share
+```
+
+[Windowsの場合]
+
+```bat
+if not exist .env copy .env.example .env
+```
+
+[Linuxの場合]
+
+```sh
+if [ ! -e .env ]; then cp .env.example .env; fi
+```
+
+接続先の空の DB を用意し、`share/.env` の `APP_URL`、DB、管理者、メール設定を環境に合わせて編集します。
 
 ```
 #.env の該当行を適宜修正します
@@ -136,8 +163,8 @@ MAIL_FROM_ADDRESS="hello@example.com"
 
 4. `kaikondb/` 直下に戻り、`kaikon:version` で k16.3 が稼働中であることを確認します。鍵の生成は `APP_KEY` が空の新規環境でのみ行います。
 
-```powershell
-Set-Location ../..
+```
+cd ..
 php artisan kaikon:version
 php artisan key:generate
 php artisan migrate
@@ -147,7 +174,7 @@ php artisan storage:link
 
 5. 実環境では、ルートで最初の管理者を登録します。登録時に認証メールが送信されます。
 
-```powershell
+```
 php artisan kaikon:admin
 ```
 
@@ -191,12 +218,14 @@ php artisan kaikon:admin
 1. [共通管理のアップデート方法](../../management/README.md#アップデート方法) に従い、ルートで稼働版を確認し、書き込みを停止してバックアップを作成・検証します。
 2. 旧版を残して `releases/k16.3/` を配置します。ビルド結果は共有の `share/public/build/` に反映されるため、旧版との互換性を確認してからルートで次を実行します。
 
-```powershell
-Set-Location releases/k16.3
+```
+cd releases
+cd k16.3
 composer install
 npm ci
 npm run build
-Set-Location ../..
+cd ..
+cd ..
 php artisan kaikon:update --check
 ```
 
@@ -207,24 +236,33 @@ php artisan kaikon:update --check
 
 - 以下のサンプルスクリプトと相対パスは `releases/k16.3/` が基準です。キューワーカーの起動スクリプトを準備します。
 
+[Windowsの場合]
+
+```bat
+copy scripts\queue_work_sample.bat queue_work.bat
 ```
-#Linuxの場合
+
+[Linuxの場合]
+
+```sh
 cp scripts/queue_work_sample.sh queue_work.sh
 chmod 700 queue_work.sh
-#Windowsの場合
-copy scripts\queue_work_sample.bat queue_work.bat
 ```
 
 - （これがないと認証メールが送られません）
 - ファイル・フォルダのパーミッションを適切に設定します。
 - share/public へのシンボリックリンクを作成します。
 
-```
-#Linuxの場合の例
-ln -s /var/www/html/[project_name]/share/public /var/www/html/[project_open_name]
-#Windowsの場合の例
-mklink /D C:\inetpub\wwwroot\[project_open_name] C:\inetpub\wwwroot\[project_name]\share\public
+[Windowsの場合]
 
+```bat
+mklink /D C:\inetpub\wwwroot\[project_open_name] C:\inetpub\wwwroot\[project_name]\share\public
+```
+
+[Linuxの場合]
+
+```sh
+ln -s /var/www/html/[project_name]/share/public /var/www/html/[project_open_name]
 ```
 
 - ファビコンを設定します。プロジェクト側の ../../share/public/themes/default/assets/favicon.ico を差し替えます。
