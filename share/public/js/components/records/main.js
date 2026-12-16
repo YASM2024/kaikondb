@@ -9,132 +9,120 @@ const formatter = new Intl.NumberFormat('ja-JP');
 export const DOM = {
   modal: document.getElementById('ModalItemDetail'),
   keyword: document.getElementById('keyword'),
-  searchBtn: document.getElementById('searchBtn'),
 };
 
-// Search オブジェクト
-export const Search = {
-    init() {
-      // order のクリックイベントをまとめて設定
-      document.querySelectorAll('.item.row.searchable').forEach(item => {
-        item.addEventListener('click', () => {
-          const orderId = item.dataset.orderId;
-          Search.generateCategoryQuery('order', orderId);
-          Search.searchPage();
-        });
-      });
-    },
-    generateKeywordQuery(){
-      let strKeyword = DOM.keyword.value;
-      if(strKeyword === undefined || strKeyword === null || strKeyword === '' ){
-        return false;
-      }else{
-        document.getElementById('httpquery').value = 'keyword=' + strKeyword;
-      }
-    },
-    generateCategoryQuery(key, value){
-      document.getElementById('httpquery').value = 'category=' + key + '&code=' + value;
-    },
-    searchPage(page){
-      setTimeout(() => {
-        let urlHttpQuery = document.getElementById('httpquery').value;
-        if(urlHttpQuery === undefined || urlHttpQuery === null || urlHttpQuery === '' ){
-          return false;
-        }
-        if(!isNaN(page)){ urlHttpQuery += '&page=' + page }
-        let url1 = './species/search?&' + urlHttpQuery;
-        const f1 = fetch(url1)
-        .then(function (response1) {
-          return response1.json();
-        })
-        .then(function (jsonx) {
-            let pagination = new Pagination({
-              current_page: jsonx.current_page,
-              last_page: jsonx.last_page,
-              per_page: jsonx.per_page,
-              total: jsonx.total
-            });
+const orderList = document.getElementById('order-list');
+const results = document.getElementById('app');
+const heading = document.getElementById('inventory-heading');
+const status = document.getElementById('inventory-status');
+let pending;
 
-            pagination.onPageChange = (page) => {
-                Search.searchPage(page);
-            };
-            pagination.renderLinks();
-            pagination.renderMessage();
+function resetSearch() {
+  pending?.abort();
+  heading.textContent = '分類から探す';
+  status.textContent = '';
+  orderList.hidden = false;
+  results.hidden = true;
+}
 
-            //item_row = '<p><a href="" class="text-decoration-none" style="cursor: pointer;">分類から探す</a>';
-            document.getElementById("by_category").href=""
-            document.getElementById("by_category").setAttribute('style',"cursor: pointer;");
-            let item_row = '';
-            if( jsonx.order != '' & jsonx.family == ''){ 
-              item_row += '<div class="fw-bolder link-primary"><a class="text-decoration-none" href="./species">戻る</a></div><div class="fw-bolder">目 Order：'+ jsonx.order.order_ja + jsonx.order.order + '</div>'; 
-            }
-            else if( jsonx.family != '' ){ 
-              item_row += '<div class="fw-bolder link-primary"><a class="text-decoration-none" href="./species">戻る</a></div>'
-              item_row += '<div id="back_to_order" class="fw-bolder link-primary"><span style="cursor: pointer;" data-order-id="' + jsonx.order.id + '">目 Order：';
-              item_row += jsonx.order.order_ja + jsonx.order.order + '</div><div class="fw-bolder">科 Family：' + jsonx.family.family_ja + jsonx.family.family + '</span></div>'; 
-            }
-            else if( jsonx.keyword != ''|| jsonx.keyword === null ){
-              item_row += '<div class="fw-bolder link-primary"><a class="text-decoration-none" href="./species">戻る</a></div>'
-            }
-            item_row += '<br>'
-            item_row += '<div class="zebra mb-5 mx-0 mx-sm-3">';
-            item_row += '<div class="row" style="background-color: #e0e0e0; padding: 0.4em 0; font-weight: bold;">';
-            item_row += '<div class="col-1">#</div>';
-            if(jsonx.order != '' & jsonx.family == ''){ 
-              item_row += '<div class="col col-sm-8 col-md-5 ps-4">科</div>'; 
-              item_row += '<div class="col d-none d-md-block">Family</div>'; 
-              item_row += '<div class="col-3 col-md-2 text-end">種数</div>'; 
-            }
-            else if( jsonx.family != '' ){
-              item_row += '<div class="col col-md-5 ps-4">種</div>';  
-              item_row += '<div class="col d-none d-md-block">Species</div>';  
-            }
-            item_row += '</div>';
-            for (let i = 0; i < jsonx.data.length; i++) {
-                if(jsonx.order != '' & jsonx.family == ''){ 
-                    item_row += `
-                    <div class="item row searchable" 
-                        data-key="family" 
-                        data-value="${jsonx.data[i].code}">
-                        <div class="col-1">${jsonx.per_page*(jsonx.current_page-1) + i + 1}</div>
-                        <div class="col col-md-5 ps-4">${jsonx.data[i].family_ja}</div>
-                        <div class="col d-none d-md-block">${jsonx.data[i].family}</div>
-                        <div class="col-3 col-md-2 pe-4 text-end">${formatter.format(jsonx.data[i].count)}</div>
-                    </div>`;
-                }
-                else if( jsonx.family != ''|| jsonx.keyword != ''|| jsonx.keyword === null ){
-                  item_row += '<div class="item row" data-bs-toggle="modal" data-bs-target="#ModalItemDetail" data-bs-whatever="' + jsonx.data[i].random_key + '">';
-                  item_row += '<div class="col-1">' + (jsonx.per_page*(jsonx.current_page-1) + i + 1) + '</div>';
-                  item_row += '<div class="col col-md-5 ps-4">' + jsonx.data[i].species_ja + '</div>';
-                  item_row += '<div class="col d-none d-md-block">' + jsonx.data[i].species + '</div>';
-                  item_row += '</div>';
-                }
-            }
-            item_row += '</div>';
-            /*item_row += jsonx.page_button;*/ 
-            document.getElementById('app').innerHTML = item_row;
+function pathButton(label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-link btn-sm p-0 text-decoration-none';
+  button.textContent = label;
+  button.addEventListener('click', action);
+  return button;
+}
 
-            // 生成された要素にイベントを付与
-            document.querySelectorAll('#app .item.searchable').forEach(el => {
-                el.addEventListener('click', () => {
-                    const key = el.dataset.key;
-                    const value = el.dataset.value;
-                    Search.generateCategoryQuery(key, value);
-                    Search.searchPage();
-                });
-            });
-            
-            const backToOrderBtn = document.getElementById('back_to_order');
-            backToOrderBtn?.addEventListener('click', (e) => {
-                const orderId = e.target.dataset.orderId;
-                Search.generateCategoryQuery('order', orderId);
-                Search.searchPage();
-            });
+function renderResults(json, query) {
+  const { order, family, keyword, data, total } = json;
+  const families = query.category === 'order';
+  const orderName = order.order_ja || order.order;
+  const familyName = family.family_ja || family.family;
+  heading.textContent = keyword ? '検索結果' : families ? orderName + 'の科一覧' : familyName + 'の種一覧';
 
-        })
-      }, 50);
+  const path = document.getElementById('inventory-path');
+  path.replaceChildren(pathButton('目一覧', () => DOM.keyword.form.reset()), '›');
+  if (keyword) {
+    path.append('「' + keyword + '」' + (total ? 'で' + formatter.format(total) + '件がヒットしました。' : 'に一致する種はありませんでした。'));
+  } else if (families) {
+    path.append(orderName);
+  } else {
+    path.append(pathButton(orderName, () => searchPage({ category: 'order', code: order.id })), '›', familyName);
+  }
+
+  const list = document.getElementById('taxon-list');
+  list.classList.toggle('species-list', !families);
+  list.hidden = !data.length;
+  list.innerHTML = `
+    <div class="taxon-row taxon-head">
+      <div class="taxon-names">${families ? '科<span>Family</span>' : '和名<span>学名</span>'}</div>
+      ${families ? '<span class="text-end">種数</span>' : ''}
+    </div>`;
+  for (const item of data) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'taxon-row';
+    row.innerHTML = `
+      <span class="taxon-names">
+        <strong class="text-primary"></strong>
+        <span class="text-secondary"></span>
+      </span>
+      ${families ? '<span class="text-end"></span>' : ''}
+      <i class="bi bi-chevron-right text-secondary small" aria-hidden="true"></i>`;
+    row.querySelector('strong').textContent = (families ? item.family_ja : item.species_ja) || '—';
+    const latin = row.querySelector('.taxon-names span');
+    latin.textContent = families ? item.family : item.species;
+    if (families) {
+      row.querySelector('.text-end').textContent = formatter.format(item.count);
+      row.addEventListener('click', () => searchPage({ category: 'family', code: item.code }));
+    } else {
+      latin.classList.add('fst-italic');
+      row.dataset.bsToggle = 'modal';
+      row.dataset.bsTarget = '#ModalItemDetail';
+      row.dataset.bsWhatever = item.random_key;
     }
-  };
+    list.append(row);
+  }
+
+  if (families) {
+    // The order total includes families on every page.
+    const orderRow = orderList.querySelector(`[data-order-id="${order.id}"]`);
+    if (orderRow) {
+      list.insertAdjacentHTML('beforeend', `
+        <div class="taxon-row fw-semibold"><span>合計</span>
+          <span class="text-end">${formatter.format(orderRow.dataset.count)}</span>
+        </div>`);
+    }
+  }
+  const pagination = new Pagination(json);
+  pagination.onPageChange = page => searchPage(query, page);
+  pagination.renderLinks();
+  pagination.renderMessage();
+  document.getElementById('number_of_show').hidden = json.last_page <= 1;
+  orderList.hidden = true;
+  results.hidden = false;
+}
+
+async function searchPage(query, page = 1) {
+  pending?.abort();
+  const request = new AbortController();
+  pending = request;
+  status.textContent = '検索中…';
+  try {
+    const params = new URLSearchParams({ ...query, page });
+    const response = await fetch('./species/search?' + params, { signal: request.signal });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const json = await response.json();
+    if (request.signal.aborted) return;
+    renderResults(json, query);
+    status.textContent = '';
+  } catch (error) {
+    if (request.signal.aborted) return;
+    status.textContent = '検索できませんでした。もう一度お試しください。';
+    console.error(error);
+  }
+}
 
 // 関数
 export function formatPlaceNames(namesArray) {
@@ -437,21 +425,14 @@ DOM.modal?.addEventListener('show.bs.modal', event => {
 DOM.modal?.addEventListener('hidden.bs.modal', () => {
   resetSpeciesPhotoAdmin();
 });
-DOM.keyword?.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        Search.generateKeywordQuery();
-        Search.searchPage();
-      }  
-      return false;
+orderList?.addEventListener('click', event => {
+  const order = event.target.closest('[data-order-id]');
+  if (order) searchPage({ category: 'order', code: order.dataset.orderId });
 });
-DOM.searchBtn?.addEventListener('click', () => {
-    Search.generateKeywordQuery();
-    Search.searchPage();
-});
-
-// ページロード時に初期化
-document.addEventListener('DOMContentLoaded', () => {
-  // モーダルが開いている時は何もしない
-  if (DOM.modal?.classList.contains('show')) return;
-  Search.init();
+DOM.keyword?.form?.addEventListener('reset', resetSearch);
+DOM.keyword?.form?.addEventListener('submit', event => {
+  event.preventDefault();
+  const keyword = DOM.keyword.value.trim();
+  if (keyword) searchPage({ keyword });
+  else resetSearch();
 });

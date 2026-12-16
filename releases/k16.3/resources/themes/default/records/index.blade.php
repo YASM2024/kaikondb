@@ -3,31 +3,46 @@
     {{ __('messages.Inventory') }}
     @endslot
   <style>
-      <style>
-      /* プロジェクト名の高さをナビゲーションと同じにする */
-      #component-search-species header h3 {  line-height: 3rem;}
-      /* コンテナのカスタマイズ */
-      @media (min-width: 768px) {
-        #component-search-species .container { max-width: 736px;  }
-      }
-      /* 検索結果 */
-      #component-search-species .item {
-        letter-spacing: -0.2px;
-        padding: 0.4em 0;
-      }
-      #component-search-species div.zebra > .item:nth-child(2n){
-        background-color: white;
-      }
-      #component-search-species div.zebra > .item:nth-child(2n+1) {
-        background-color: #e0e0e0;
-      }
-      #component-search-species .item:hover {
-        cursor: pointer;
-        text-decoration: none;
-        font-weight: bold;
-        background-color: #d0e2be !important;
-        letter-spacing: -0.2px;
-      }
+    #component-search-species .taxon-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 5rem 1rem;
+      align-items: center;
+      gap: .75rem;
+      width: 100%;
+      padding: .85rem 1rem;
+      background: var(--bs-body-bg);
+      border: 0;
+      border-bottom: 1px solid var(--bs-border-color);
+      text-align: start;
+      font-variant-numeric: tabular-nums;
+    }
+    #component-search-species .taxon-head {
+      padding-block: .55rem;
+      background: var(--bs-tertiary-bg);
+      font-size: .875rem;
+      font-weight: 600;
+    }
+    #component-search-species .taxon-names {
+      display: grid;
+      grid-template-columns: 46% 54%;
+      align-items: center;
+      overflow-wrap: anywhere;
+    }
+    #component-search-species button.taxon-row:nth-of-type(even) {
+      background: #f3f7fa;
+    }
+    #component-search-species button.taxon-row:hover {
+      background: #e4f1fc;
+    }
+    #component-search-species .species-list .taxon-row {
+      grid-template-columns: minmax(0, 1fr) 1rem;
+    }
+    @media (max-width: 640px) {
+      #component-search-species .taxon-names { grid-template-columns: 1fr; }
+      #component-search-species .taxon-head .taxon-names span { display: none; }
+      #component-search-species .taxon-row { padding-inline: .5rem; gap: .25rem; }
+      #component-search-species .taxon-names span { font-size: .9rem; }
+    }
 
       ol.list_parentheses {
         padding-left: 0; /* ol自体の余白をなくす */
@@ -48,103 +63,59 @@
 
   </style>
 
-  <div id="component-search-species" class="container mt-4 py-2">
-    <h4 class="ssj my-3 px-3 px-md-0">{{ __('messages.Inventory') }}</h4>
-        <noscript>
-          <div class="container pt-3 py-2">
-            <p class="text-danger fw-bold">検索機能を利用するには、ブラウザーで JavaScript を有効にしてください。</p>
+  <div id="component-search-species" class="container py-4">
+    <h1 class="h3 mb-2">{{ __('messages.Inventory') }}</h1>
+    <p class="text-body-secondary mb-4">文献に記録された昆虫を、和名・学名や分類から探せます。</p>
+    <noscript><p class="text-danger">検索機能を利用するには、ブラウザーで JavaScript を有効にしてください。</p></noscript>
+
+    @include('kaikon::components.search-post-tabs', ['createRoute' => 'record.create'])
+
+    <div class="tab-content mb-4" id="searchPostTabsContent">
+      <div class="tab-pane fade show active" id="pane-search" role="tabpanel" aria-labelledby="tab-search">
+        <form id="form" name="search" class="d-flex flex-wrap gap-3 align-items-end justify-content-end border-bottom pb-3 pb-md-4">
+          <div class="col-12 col-md">
+            <label class="form-label small fw-semibold" for="keyword">キーワード</label>
+            <input id="keyword" name="keyword" type="text" class="form-control" placeholder="和名・学名の一部を入力（例：アゲハ、Papilio）">
           </div>
-        </noscript>
-        <p>文献にて正式に記録された昆虫を分類に基づき整理し、検索できるようにしています。</p>
-        <a href="{{ url('/summary') }}"><p>目・科の種数一覧</p></a>
-
-    <div class="mb-3">
-      <!-- Tabs -->
-      <div class="card-header p-0">
-        <ul class="nav nav-tabs" id="searchPostTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active px-3" id="tab-search"
-                    data-bs-toggle="tab" data-bs-target="#pane-search"
-                    type="button" role="tab" aria-controls="pane-search" aria-selected="true">
-              検索
-            </button>
-          </li>
-          @if (Auth::check() && Auth::user()->isModerator())
-          <li class="nav-item" role="presentation">
-            <a class="nav-link px-3" id="tab-post" href="{{ route('record.create') }}">
-              登録
-            </a>
-          </li>
-          @endif
-          @if (config('kaikon.SupportFormUrl'))
-          <li class="nav-item" role="presentation">
-            <a class="nav-link px-3" href="{{ config('kaikon.SupportFormUrl') }}" target="_blank" rel="noopener">
-              情報提供 <i class="bi bi-box-arrow-up-right small"></i>
-            </a>
-          </li>
-          @endif
-        </ul>
-      </div>
-
-      <div class="">
-        <div class="tab-content" id="searchPostTabsContent">
-
-          <div class="tab-pane fade show active" id="pane-search" role="tabpanel" aria-labelledby="tab-search">
-              <form id="form" name="search" class="bg-white p-3 mb-3 border-bottom" method="get" action="" target="result">
-                <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-6">
-                        <label class="form-label mb-1" for="keyword">キーワード</label>
-                        <input id="keyword" name="keyword" type="text" class="form-control" placeholder="キーワード"></input>
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label mb-1" for="literature">文献</label>
-                        <input id="literature" name="literature" type="text" class="form-control" placeholder="文献ID" disabled></input>
-                    </div>
-
-                    <div class="col-12 col-md-3 d-flex gap-2">
-                        <button id="searchBtn" class="btn btn-secondary w-100" type="button">{{ __('kaikon::messages.LiteratureSearch') }}</button>
-                        <a id="cancelBtn" class="btn btn-outline-secondary w-100" href="" type="reset">{{ __('kaikon::messages.LiteratureReset') }}</a>
-                    </div>
-                </div>
-              </form>
-          </div>
-
-        </div>
+          <button id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" type="reset">クリア</button>
+          <button id="searchBtn" class="btn btn-primary px-4" type="submit">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>検索
+          </button>
+        </form>
       </div>
     </div>
 
     <div id="search-results">
-    <div class="mb-3">
-      <div class="h5"><a id="by_category" class="text-dark text-decoration-none">分類から探す</a></div>
-      <span class="mb-3">下表から選択してください。</span>
-    </div>
-
-          <div id="app" class="px-3" style="text-align: start;">
-            <div class="zebra mb-5 mx-0 mx-sm-3">
-              <div class="row" style="background-color: #e0e0e0; padding: 0.4em 0; font-weight: bold;">
-                  <div class="col-1">#</div>
-                  <div class="col-8 col-md-4 ps-4">目</div>
-                  <div class="col d-none d-md-block">Order</div>
-                  <div class="col-3 col-md-2 text-end">種数</div>
-              </div>
-              @foreach( $orders as $key => $order )
-              <div class="item row searchable" data-order-id="{{ $order->order_id }}">
-                  <div class="col-1">{{ $key + 1 }}</div>
-                  <div class="col-8 col-md-4 ps-4">{{ $order->order_ja }}</div>
-                  <div class="col d-none d-md-block">{{ $order->order }}</div>
-                  <div class="col-3 col-md-2 pe-4 text-end">{{ number_format($order->count) }}</div>
-              </div>
-              @endforeach
-              <div class="row" style="background-color: #e0e0e0; padding: 0.4em 0; font-weight: bold;">
-                  <div class="col-9 ps-5">合計</div>
-                  <div class="col-3 pe-4 text-end">{{ number_format($species_count) }}</div>
-              </div>
-          </div><!--zebra 終わり-->
-        </div><!--app 終わり-->
-        <div id ="number_of_show"></div>
-        <div id ="pagination"></div>
-        <form class="d-none"><input class="d-none" name="httpquery" id="httpquery"></form>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0" id="inventory-heading">分類から探す</h2>
+        <a class="small text-decoration-none" href="{{ url('/summary') }}">
+          <i class="bi bi-download me-1" aria-hidden="true"></i>目・科の種数一覧（CSV）
+        </a>
+      </div>
+      <div id="inventory-status" role="status" class="small text-secondary"></div>
+      <div id="order-list">
+        <div class="taxon-row taxon-head">
+          <div class="taxon-names">目<span>Order</span></div>
+          <span class="text-end">種数</span>
+        </div>
+        @foreach($orders as $order)
+          <button type="button" class="taxon-row" data-order-id="{{ $order->order_id }}" data-count="{{ $order->count }}">
+            <span class="taxon-names">
+              <strong class="text-primary">{{ $order->order_ja }}</strong>
+              <span class="text-secondary">{{ $order->order }}</span>
+            </span>
+            <span class="text-end">{{ number_format($order->count) }}</span>
+            <i class="bi bi-chevron-right text-secondary small" aria-hidden="true"></i>
+          </button>
+        @endforeach
+        <div class="taxon-row fw-semibold"><span>合計</span><span class="text-end">{{ number_format($species_count) }}</span></div>
+      </div>
+      <div id="app" hidden>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small text-secondary" id="inventory-path"></div>
+        <div id="taxon-list"></div>
+        <div id="number_of_show" class="mt-3 small text-secondary"></div>
+        <div id="pagination" class="overflow-x-auto"></div>
+      </div>
     </div>
   </div>
 
@@ -400,6 +371,6 @@
     window.homeUrl = @json(url('/'));
     window.waitImg = @json(url('/storage/img/wait.png'));
   </script>
-  <script type="module" src="{{url('/')}}/js/components/records/main.js"></script>
+  <script type="module" src="{{url('/')}}/js/components/records/main.js?v=20261217"></script>
   @endslot
 </x-kaikon::app-layout>
