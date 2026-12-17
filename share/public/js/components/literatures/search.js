@@ -25,17 +25,18 @@ export const SearchModule = {
     renderSearchHeader(jsonx, search_option, page) {
         if (page !== '' && page !== 1) return;
 
-        app.insertAdjacentHTML('beforeend', `<h4 class="my-3 px-3 px-md-0">${searchResult}</h4>`);
-
+        let message = `${jsonx.total}件がヒットしました。`;
         if (jsonx.too_many) {
-          app.insertAdjacentHTML('beforeend', 'ヒット件数が100件を超えました。検索条件をご確認ください。<br>');
+          message = 'ヒット件数が100件を超えました。検索条件をご確認ください。';
         } else if (jsonx.total === 0) {
-          app.insertAdjacentHTML('beforeend', '該当はありませんでした。<br>');
-        } else {
-          app.insertAdjacentHTML('beforeend', `${jsonx.total}件がヒットしました。<br>`);
+          message = '該当はありませんでした。';
         }
-
-        app.insertAdjacentHTML('beforeend', `検索条件：${search_option.join(' ')}<br><hr>`);
+        const conditions = search_option.join(' ・ ').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+        app.insertAdjacentHTML('beforeend', `
+          <h4 class="h5 mb-2">${searchResult}</h4>
+          <p class="mb-1">${message}</p>
+          <p class="small text-body-secondary border-bottom pb-3 mb-0">検索条件：${conditions}</p>
+        `);
     },
     renderSearchResults(data) {
         if (!data || data.length === 0) return;
@@ -47,7 +48,9 @@ export const SearchModule = {
             item.title_en
           );
           let html = `
-            <a href="" class="literature_title text-decoration-none" 
+            <article class="border-bottom py-3">
+            <div>
+            <a href="#ModalItemDetail" class="literature_title"
               data-bs-toggle="modal" 
               data-bs-target="#ModalItemDetail" 
               data-bs-whatever="${item.random_id}">
@@ -63,11 +66,13 @@ export const SearchModule = {
           }
 
           html += `
+            </div>
             <div id="popover-content-${index + 1}" class="d-none">
               <a class="btn btn-outline-secondary" href="./literatures/${item.random_id}/edit">編集</a>
               <a class="btn btn-outline-danger" href="./literatures/${item.random_id}/delete">削除</a>
             </div>
-            <div>${item.summary}</div><hr>
+            <div class="mt-2 text-body-secondary">${item.summary}</div>
+            </article>
           `;
 
           app.insertAdjacentHTML('beforeend', html);

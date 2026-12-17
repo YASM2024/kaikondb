@@ -3,32 +3,35 @@
     {{ __('messages.Literatures') }}
     @endslot
   <style>
-    /* 文献検索結果のスタイル */
-    #component-search-literatures .custom-border{ margin-top: -1px; margin-left: -1px; border: 1px solid gray; word-wrap: break-word;}
-    #component-search-literatures .mb-2{margin-bottom:0 !important;}
-    #component-search-literatures .literature_title{ font-size: 1.2em;}
-    #component-search-literatures .break-word{ overflow-wrap:break-word; word-break:break-all; }
-    #component-search-literatures hr { margin: 0.8rem 0;}
 
-    /*検索条件の横線スタイル*/
-    #component-search-literatures td{
-      border-width: 0 0 1px 0; /* 上下だけ引く */
-      border-color: silver;
-      border-style: solid;
-      padding: 1em 0;        /* セル内側の余白 */
+    #component-search-literatures .literature_title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.6;
     }
-    #component-search-literatures table{border-spacing: 0 0.8em;}
+    #component-search-literatures .literature_title:hover {
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+    #component-search-literatures #app { overflow-wrap: anywhere; }
   </style>
-  <div id="component-search-literatures" class="container mt-4 py-2">
-          <h4 class="ssj my-3 px-3 px-md-0">{{ __('messages.Literatures') }}</h4>
-            <noscript>
-              <div class="container pt-3 py-2">
-                <p class="text-danger fw-bold">検索機能を利用するには、ブラウザーで JavaScript を有効にしてください。</p>
-              </div>
-            </noscript>
-            <div class="container pt-3 py-2">学術出版物、商業誌、同好会誌および図鑑等の単行本の情報を検索できます。</div>
+  <div id="component-search-literatures" class="container py-4">
+    <h1 class="h3 mb-2">{{ __('messages.Literatures') }}</h1>
+    <p class="text-body-secondary mb-4">学術出版物、商業誌、同好会誌のほか、図鑑などの単行本も検索できます。</p>
+    <noscript>
+      <p class="text-danger fw-bold">検索機能を利用するには、ブラウザーで JavaScript を有効にしてください。</p>
+    </noscript>
 
+    @include('kaikon::components.search-post-tabs', ['createRoute' => 'literature.create'])
 
+    <div class="tab-content mb-4" id="searchPostTabsContent">
+      <div class="tab-pane fade show active" id="pane-search" role="tabpanel" aria-labelledby="tab-search">
+        <form id="form" name="search" class="border-bottom pb-3 pb-md-4" method="get">
+          <div class="row g-3">
+            <div class="col-12 col-md-8">
+                <label class="form-label small fw-semibold" for="keyword">キーワード</label>
+                <input id="keyword" name="keyword" type="text" class="form-control" placeholder="論文の表題、種名、地名など">
+            </div>
 
     <div class="mb-3">
       <!-- Tabs -->
@@ -58,57 +61,37 @@
         </ul>
       </div>
 
-      <div class="">
-        <div class="tab-content" id="searchPostTabsContent">
+            </div>
 
-          <div class="tab-pane fade show active" id="pane-search" role="tabpanel" aria-labelledby="tab-search">
-              <form id="form" name="search" class="bg-white p-3 mb-3 border-bottom" method="get" action="" target="result">
-                <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-8">
-                        <label class="form-label mb-1" for="keyword">キーワード</label>
-                        <input name="keyword" type="text" class="form-control" placeholder="論文の表題、種名、地名など">
-                    </div>
+            <div class="col-12 col-md-5">
+                <label class="form-label small fw-semibold" for="journal_code">{{__('messages.JournalName')}}</label>
+                <select id="journal_code" name="journal_code" class="form-select">
+                  <option value="">{{ session('locale') == 'en' ? 'select journal...' : '雑誌名を選択...' }}</option>
+                  @foreach ( $journals as $journal )
+                  <option value="{{ $journal->journal_code }}">{{ session('locale') == 'en' ? $journal->journal_name_en : $journal->journal_name_ja }}</option>
+                  @endforeach
+                </select>
+            </div>
 
-                    <div class="col-12 col-md-4">
-                        <label class="form-label mb-1" for="locality">{{__('messages.Taxon')}}</label>
-                        <select name="order_id" class="form-select" title="order_id">
-                          <option value="">{{ session('locale') == 'en' ? 'select order...' : '目(order)を選択...' }}</option>
-                          @foreach ( $orders as $order )
-                          <option value="{{ $order->order_id }}">{{ session('locale') == 'en' ? '' : $order->order_ja }} {{ $order->order }}</option>
-                          @endforeach
-                        </select>
+            <div class="col-5 col-md-3">
+                <label class="form-label small fw-semibold" for="search-year">{{__('messages.PublishedAt')}}</label>
+                <input id="search-year" name="year" type="text" class="form-control" inputmode="numeric" placeholder="例：2025">
+            </div>
 
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label mb-1" for="collectedBy">{{__('messages.JournalName')}}</label>
-                        <select name="journal_code" class="form-select" title="journal_code">
-                          <option value="">{{ session('locale') == 'en' ? 'select journal...' : '雑誌名を選択...' }}</option>
-                          @foreach ( $journals as $journal )
-                          <option value="{{ $journal->journal_code }}">{{ session('locale') == 'en' ? $journal->journal_name_en : $journal->journal_name_ja }}</option>
-                          @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label mb-1" for="identifiedBy">{{__('messages.PublishedAt')}}</label>
-                        <input name="year" type="text" class="form-control" placeholder="20XX">
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label mb-1" for="owner">{{__('messages.Author')}}</label>
-                        <input name="author" type="text" class="form-control" placeholder="山梨太郎">
-                    </div>
-
-                    <div class="col-12 col-md-3 d-flex gap-2">
-                        <button id="searchBtn" class="btn btn-secondary w-100" type="submit">{{ __('kaikon::messages.LiteratureSearch') }}</button>
-                        <a id="cancelBtn" class="btn btn-outline-secondary w-100" href="" type="reset">{{ __('kaikon::messages.LiteratureReset') }}</a>
-                    </div>
-                </div>
-              </form>
+            <div class="col-7 col-md-4">
+                <label class="form-label small fw-semibold" for="search-author">{{__('messages.Author')}}</label>
+                <input id="search-author" name="author" type="text" class="form-control" placeholder="例：山梨太郎">
+            </div>
           </div>
-
-        </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a id="cancelBtn" class="btn btn-outline-secondary px-3" href="">
+              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ __('kaikon::messages.LiteratureReset') }}
+            </a>
+            <button id="searchBtn" class="btn btn-primary px-4" type="submit">
+              <i class="bi bi-search me-1" aria-hidden="true"></i>{{ __('kaikon::messages.LiteratureSearch') }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
 
