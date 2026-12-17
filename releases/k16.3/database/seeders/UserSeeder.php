@@ -29,12 +29,12 @@ class UserSeeder extends Seeder
             [
                 'name' => (string) config('kaikon.Administrator', 'システム管理者'),
                 'email' => 'kaikon-admin@example.test',
-                'roles' => $required,
+                'roles' => ['Administrator'],
             ],
             [
                 'name' => 'モデレーター',
                 'email' => 'moderator@example.com',
-                'roles' => ['Moderator', 'User'],
+                'roles' => ['Moderator'],
             ],
             [
                 'name' => '一般ユーザー',

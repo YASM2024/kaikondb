@@ -1,0 +1,61 @@
+const byId = id => document.getElementById(id);
+const form = byId('pageImport');
+const tbody = byId('pageRows');
+const keyword = byId('keywordInput');
+const status = byId('statusFilter');
+status.options[1].text = '公開のみ';
+status.options[2].text = '非公開のみ';
+tbody.append(byId('pageTemplate').content);
+byId('loadingBox').classList.add('d-none');
+
+function search() {
+    const query = keyword.value.trim().toLowerCase();
+    let count = 0;
+    let closed = 0;
+    for (const row of tbody.rows) {
+        row.hidden = !row.cells[1].textContent.toLowerCase().includes(query)
+            || (status.value !== 'all' && row.dataset.open !== status.value);
+        if (!row.hidden) {
+            count++;
+            if (row.dataset.open === '0') closed++;
+        }
+    }
+    byId('tableWrap').classList.toggle('d-none', !count);
+    byId('emptyBox').classList.toggle('d-none', !!count);
+    byId('countPill').textContent = count + '件 / 非公開 ' + closed + '件';
+}
+search();
+byId('searchButton').onclick = search;
+keyword.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) search(); };
+status.onchange = search;
+byId('reloadButton').onclick = () => location.reload();
+byId('addPageButton').onclick = () => location.assign(form.dataset.create);
+byId('csvDownloadButton').disabled = false;
+byId('csvDownloadButton').onclick = () => location.assign(form.dataset.export);
+const input = byId('csvImportInput');
+input.name = 'csv';
+input.setAttribute('form', form.id);
+input.onchange = () => {
+    if (!input.files.length) return;
+    if (confirm('同じルート名のページは本文・公開状態を含めて上書きし、新しいページは追加します。CSVにないページは残し、表示順を振り直します。信頼できるCSVを取り込みますか？')) {
+        form.requestSubmit();
+    } else input.value = '';
+};
+
+tbody.onclick = async event => {
+    const button = event.target.closest('button[data-id]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+        const response = await fetch(form.dataset.update, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': form.elements._token.value},
+            body: JSON.stringify({id: button.dataset.id, open: button.closest('tr').dataset.open === '1' ? '0' : '1'})
+        });
+        if (!response.ok || (await response.json()).res !== 0) throw new Error();
+        location.reload();
+    } catch {
+        button.disabled = false;
+        alert('公開状態を変更できませんでした。');
+    }
+};

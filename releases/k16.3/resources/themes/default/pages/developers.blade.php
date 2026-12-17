@@ -5,7 +5,7 @@
     <style>
     @font-face {
         font-family: 'Anton';
-        src: url({{ url('/fonts/Anton/Anton-Regular.ttf')}}) format('truetype');
+        src: url({{ \App\Support\Distribution::url('fonts/Anton/Anton-Regular.ttf') }}) format('truetype');
     }
     </style>
     <div class="container py-2">

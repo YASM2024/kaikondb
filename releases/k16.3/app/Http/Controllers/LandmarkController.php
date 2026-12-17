@@ -33,7 +33,7 @@ class LandmarkController extends Controller
         return view('kaikon::masters.landmarks', [
             'mapConfig' => $mapConfig,
             'georef' => $georef,
-            'canManageLandmarks' => $user && $user->isAdmin(),
+            'canManageLandmarks' => $user && $user->canManageContent(),
         ]);
     }
 
@@ -191,7 +191,7 @@ class LandmarkController extends Controller
     private function ensureAdministrator(): void
     {
         $user = Auth::user();
-        if (! $user || ! $user->isAdmin()) {
+        if (! $user || ! $user->canManageContent()) {
             abort(403, 'Unauthorized');
         }
     }

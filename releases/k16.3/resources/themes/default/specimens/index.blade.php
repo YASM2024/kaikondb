@@ -39,7 +39,7 @@
                         検索
                         </button>
                     </li>
-                    @if (Auth::check() && Auth::user()->isModerator())
+                    @if (Auth::check() && Auth::user()->canModerate())
                     <li class="nav-item" role="presentation">
                         <a class="nav-link px-3" id="tab-post" href="{{ route('specimen.create') }}">
                         登録
@@ -174,9 +174,9 @@
     @endslot
 
     @slot('scripts')
-        <script src="{{ asset('js/components/registration-tabs.js') }}"></script>
-        <script src ="{{ url('/') }}/js/paginationMessage.js"></script>
-        <script src ="{{ url('/') }}/js/nextPageLoader.js"></script>
-        <script type="module" src="{{ url('/') }}/js/components/specimen/index.js"></script>
+        <script src="{{ \App\Support\Distribution::url('js/components/registration-tabs.js') }}"></script>
+        <script src ="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
+        <script src ="{{ \App\Support\Distribution::url('js/nextPageLoader.js') }}"></script>
+        <script type="module" src="{{ \App\Support\Distribution::url('js/components/specimen/index.js') }}"></script>
     @endslot
 </x-kaikon::app-layout>

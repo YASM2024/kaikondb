@@ -371,7 +371,7 @@
 
     @slot('scripts')
     <script type="application/json" id="literature-form-config">@json($formConfig ?? ['orders' => [], 'selectedOrderIds' => []])</script>
-    <script type="module" src="{{ asset('js/components/literatures/form.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Distribution::url('js/components/literatures/form.js') }}"></script>
     <script>
     @if( $action_type ==='edit')
     const docEditUrl = '{{route("document.edit", ["id" => $literature->random_id])}}';

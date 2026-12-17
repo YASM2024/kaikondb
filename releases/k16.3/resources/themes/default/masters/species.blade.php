@@ -1,7 +1,6 @@
 <x-kaikon::masters.page
     header="分類マスタ - Speciesマスタ"
     script="/js/components/masters/species.js"
-    :script-version="filemtime(public_path('js/components/masters/species.js'))"
 >
     <x-slot:styles>
         <style>

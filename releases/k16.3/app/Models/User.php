@@ -53,6 +53,24 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public static function registerMember(array $attributes): self
+    {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($attributes) {
+            $user = self::create($attributes);
+            $user->ensureMemberRole();
+
+            return $user;
+        });
+    }
+
+    public function ensureMemberRole(): void
+    {
+        if (! $this->roles()->whereIn('code', Role::RANKS)->exists()) {
+            $this->roles()->syncWithoutDetaching([Role::basic()->getKey()]);
+            $this->unsetRelation('roles');
+        }
+    }
+
     public function roles(){
         return $this->belongsToMany(\App\Models\Role::class);
     }
@@ -101,12 +119,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isDeveloper()
     {
-        return $this->roles->pluck('name')->contains('Developer');
+        // Legacy initial administrators also carry a Developer row.
+        return ! $this->isAdmin() && $this->roles->contains('name', 'Developer');
+    }
+
+    public function canManageContent(): bool
+    {
+        return $this->isAdmin() || $this->isDeveloper();
+    }
+
+    public function canModerate(): bool
+    {
+        return $this->canManageContent() || $this->isModerator();
     }
 
     public function usesTags(): bool
     {
-        return $this->isModerator() || $this->isDeveloper();
+        return $this->isModerator() && ! $this->canManageContent();
     }
 
     public function hasTag(?int $tag_id = null)
@@ -132,7 +161,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function sharesTagsWithLiterature(Literature $literature): bool
     {
-        if ($this->isAdmin()) {
+        if ($this->canManageContent()) {
             return true;
         }
 

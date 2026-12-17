@@ -43,8 +43,27 @@ test('administrative pages enforce role permissions', function (string $path, ar
 })->with([
     'user management' => ['/admin/users', ['Administrator']],
     'section maintenance' => ['/admin/section-maintenance', ['Developer', 'Administrator']],
-    'order master' => ['/master/order/show', ['Moderator', 'Administrator']],
+    'order master' => ['/master/order/show', ['Moderator', 'Developer', 'Administrator']],
 ]);
+
+test('photo management redirect enforces the same roles as the destination', function () {
+    if (! Route::has('photos.admin')) {
+        $this->markTestSkipped('PHOTOS is disabled');
+    }
+    Storage::fake('local');
+    Storage::fake('public');
+    $this->withHeader('User-Agent', 'KaikondbRouteSmokeTest/1.0');
+    $this->get('/admin/photos')->assertRedirectToRoute('login');
+    $this->actingAs(IsolatedDatabase::userWithRole('User', '001'));
+    $this->get('/admin/photos')->assertForbidden();
+    $this->get(route('photos.admin'))->assertForbidden();
+
+    foreach (['Moderator' => '010', 'Developer' => '900', 'Administrator' => '999'] as $name => $code) {
+        $this->actingAs(IsolatedDatabase::userWithRole($name, $code));
+        $this->get('/admin/photos')->assertRedirectToRoute('photos.admin');
+        $this->get(route('photos.admin'))->assertOk();
+    }
+});
 
 test('section maintenance can be enabled without a seeded row and disabled again', function () {
     $admin = User::factory()->create();
@@ -106,10 +125,7 @@ test('public and administrative GET routes return their expected responses', fun
     Storage::fake('public');
 
     $admin = User::factory()->create();
-    $admin->roles()->attach([
-        Role::query()->create(['code' => '999', 'name' => 'Administrator'])->id,
-        Role::query()->create(['code' => '001', 'name' => 'User'])->id,
-    ]);
+    $admin->roles()->attach(Role::query()->create(['code' => '999', 'name' => 'Administrator']));
     $unverified = User::factory()->unverified()->create();
 
     $paths = createRouteSmokePaths($admin);
@@ -354,3 +370,40 @@ test('admin menu destinations have a single dashboard link before page content',
     'admin.section_maintenance',
     'admin.config',
 ]);
+
+test('upload protection validates PDF structure and keeps documents private', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    $admin = IsolatedDatabase::userWithRole('Administrator', '999');
+    $other = IsolatedDatabase::userWithRole('Moderator', '010');
+    createRouteSmokePaths($admin);
+    $this->withHeader('User-Agent', 'KaikondbRouteSmokeTest/1.0')->actingAs($admin);
+    $url = route('document.upload', ['id' => 'smoke-literature']);
+    $factory = \Illuminate\Http\UploadedFile::fake();
+    $pdf = "%PDF-1.4\n";
+    $xref = "xref\n0 4\n0000000000 65535 f \n";
+    foreach (['/Type /Catalog /Pages 2 0 R', '/Type /Pages /Kids [3 0 R] /Count 1',
+        '/Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources <<>>'] as $index => $obj) {
+        $xref .= sprintf("%010d 00000 n \n", strlen($pdf));
+        $pdf .= ($index + 1)." 0 obj\n<< $obj >>\nendobj\n";
+    }
+    $pdf .= $xref."trailer\n<< /Root 1 0 R /Size 4 >>\nstartxref\n".strlen($pdf)."\n%%EOF\n";
+    foreach ([
+        $factory->createWithContent('broken.pdf', substr($pdf, 0, -12)),
+        $factory->createWithContent('wrong.txt', $pdf),
+        $factory->createWithContent('large.pdf', $pdf)->size(51201),
+    ] as $file) {
+        $this->postJson($url, ['document_file' => $file])->assertStatus(422)->assertJsonValidationErrors('document_file');
+    }
+    $this->assertDatabaseCount('documents', 1);
+    expect(Storage::disk('local')->allFiles('documents'))->toBe(['documents/smoke.pdf']);
+    config(['filesystems.default' => 'public']);
+    $name = $this->postJson($url, ['document_file' => $factory->createWithContent('ok.pdf', $pdf)->size(51200)])
+        ->assertOk()->json('file_name');
+    Storage::disk('local')->assertExists('documents/'.$name);
+    Storage::disk('public')->assertMissing('documents/'.$name);
+    $open = route('document.open', ['document_id' => $name]);
+    $this->get($open)->assertOk()->assertStreamedContent($pdf);
+    $this->get(route('document.open', ['document_id' => 'smoke.pdf']))->assertOk();
+    $this->actingAs($other)->get($open)->assertForbidden();
+});

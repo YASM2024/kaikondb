@@ -206,12 +206,14 @@
       </button>
     </div><!-- /.carousel -->
 
+    @include('kaikon::pages.home-notices')
+
     @if(config('kaikon.LITERATURES')==1)
     <div class="col-md-6 text-bg-dark px-3 pt-md-5 px-md-5 text-center overflow-hidden">
       <div class="my-3 py-2">
         <h2 class="display-6 fw-bold">
           <a href="{{ route('literatures') }}" class="text-light text-decoration-none">
-          {{ __('messages.Literatures') }}<svg class="bi ms-3" width="20" height="20"><use xlink:href="{{ url('/themes/default/assets/symbols.svg') }}#chevron-right"></use></svg>
+          {{ __('messages.Literatures') }}<svg class="bi ms-3" width="20" height="20"><use xlink:href="{{ \App\Support\Distribution::url('themes/default/assets/symbols.svg') }}#chevron-right"></use></svg>
           </a>
         </h2>
         <div class="py-2 fw-bold">収録文献数：{{ number_format($literatures_count) }} 件</div>
@@ -227,7 +229,7 @@
       <div class="my-3 py-2">
         <h2 class="display-6 fw-bold">
           <a href="{{ route('species') }}" class="text-dark text-decoration-none">
-          {{ __('messages.Inventory') }}<svg class="bi ms-3" width="20" height="20"><use xlink:href="{{ url('/themes/default/assets/symbols.svg') }}#chevron-right"></use></svg>
+          {{ __('messages.Inventory') }}<svg class="bi ms-3" width="20" height="20"><use xlink:href="{{ \App\Support\Distribution::url('themes/default/assets/symbols.svg') }}#chevron-right"></use></svg>
           </a>
         </h2> 
         <div class="py-2 fw-bold">掲載種数：{{ number_format($species_count) }} 種(亜種)</div>

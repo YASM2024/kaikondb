@@ -16,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->scoped(\App\Support\Distribution::class);
         $this->useDefaultThemeViewPath();
     }
 

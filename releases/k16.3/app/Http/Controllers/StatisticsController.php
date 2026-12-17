@@ -16,7 +16,7 @@ class StatisticsController extends Controller
 {
     public function records(Request $request): View
     {
-        $this->ensureModerator();
+        $this->ensureContentManager();
 
         return view('kaikon::admin.statistics-records', [
             'pageTitle' => '分布記録 — 統計',
@@ -28,7 +28,7 @@ class StatisticsController extends Controller
 
     public function literatures(Request $request): View
     {
-        $this->ensureModerator();
+        $this->ensureContentManager();
 
         return view('kaikon::admin.statistics-literatures', [
             'pageTitle' => '文献 — 統計',
@@ -38,7 +38,7 @@ class StatisticsController extends Controller
 
     public function photos(Request $request): View
     {
-        $this->ensureModerator();
+        $this->ensureContentManager();
 
         return view('kaikon::admin.statistics-photos', [
             'pageTitle' => '写真 — 統計',
@@ -48,7 +48,7 @@ class StatisticsController extends Controller
 
     public function specimens(Request $request): View
     {
-        $this->ensureModerator();
+        $this->ensureContentManager();
 
         return view('kaikon::admin.statistics-specimens', [
             'pageTitle' => '標本 — 統計',
@@ -111,14 +111,14 @@ class StatisticsController extends Controller
             ->get();
     }
 
-    private function ensureModerator(): User
+    private function ensureContentManager(): User
     {
         if (!Auth::check()) {
             abort(403);
         }
 
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->isModerator()) {
+        if (!$user->canManageContent()) {
             abort(403);
         }
 

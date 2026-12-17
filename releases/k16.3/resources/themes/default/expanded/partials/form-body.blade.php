@@ -62,6 +62,7 @@
             </label>
             <div class="col-sm-9 custom-border col-form-label">
                 <textarea id="body" name="body" class="form-control FlexTextarea" required>{{ old('body', $page->body ?? '') }}</textarea>
+                <div class="form-text">日本語・英語とも、見出し、段落、箇条書き、表、リンク、画像などが使えます。許可されていない装飾や埋め込みは表示されません。公開前にプレビューで確認してください。</div>
             </div>
         </div>
 

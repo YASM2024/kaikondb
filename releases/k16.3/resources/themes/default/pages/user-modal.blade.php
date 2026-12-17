@@ -51,6 +51,7 @@
                                 <div class="col-4">権限</div>
                                 <div class="col-8 px-0 d-inline-flex align-items-center">
                                     <div class="mx-2" name="editBtn" data-field="roles">
+                                        <div class="small text-secondary mb-1">Moderator・Administrator・Developerから1つ選択できます。解除するとUserに戻ります。ユーザー管理はAdministratorのみ可能です。</div>
                                         @foreach($assignableRoles as $role)
                                             <div class="form-check form-check-inline">
                                                 <input class="form-check-input cursor-pointer" type="checkbox" name="roles[]" id="role-{{ $role->code }}" value="{{ $role->code }}">

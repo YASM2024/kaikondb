@@ -47,7 +47,8 @@ function formatDeleteErrorMessage(data) {
  * @param {HTMLElement} root
  */
 export function initAdminUsersPage(root) {
-    const TAGGABLE_ROLES = ['010', '900'];
+    const TAGGABLE_ROLES = ['010'];
+    const ranks = ['999', '900', '010'];
     let editableAccess = false;
 
     const apiBase = root.dataset.apiBase || '';
@@ -73,8 +74,16 @@ export function initAdminUsersPage(root) {
             button.addEventListener('click', () => loadUser(button.dataset.userId));
         });
 
-        ['#role-010', '#role-900'].forEach((selector) => {
-            document.querySelector(selector)?.addEventListener('change', toggleTagsRow);
+        ranks.forEach((code) => {
+            document.getElementById('role-' + code)?.addEventListener('change', ({ target }) => {
+                if (target.checked) {
+                    for (const rank of ranks) {
+                        const other = document.getElementById('role-' + rank);
+                        if (other && other !== target) other.checked = false;
+                    }
+                }
+                toggleTagsRow();
+            });
         });
     });
 
@@ -114,9 +123,9 @@ export function initAdminUsersPage(root) {
     }
 
     function updateModal(data) {
-        editableAccess = data.email_verified && !data.admin && String(data.id) !== root.dataset.self;
+        editableAccess = data.email_verified && String(data.id) !== root.dataset.self;
         document.getElementById("delete").hidden = String(data.id) === root.dataset.self;
-        document.getElementById("is_active").disabled = !editableAccess;
+        document.getElementById("is_active").disabled = !editableAccess || data.admin;
         userIcon.src = `${userIconUrl}/${data.icon || 'anonymousIcon.svg'}`;
 
         const rolesRow = document.getElementById('rolesRow');
@@ -158,7 +167,6 @@ export function initAdminUsersPage(root) {
             updateTags(tagsEl, data.tags);
         }
 
-        document.querySelector('#rolesRow .col-4').textContent = data.admin ? 'Administrator' : '権限';
         bootstrap.Modal.getOrCreateInstance(userModalEle).show();
     }
 
@@ -284,7 +292,8 @@ export function initAdminUsersPage(root) {
         body.append('email', document.querySelector('input[data-field="email"]')?.value ?? null);
         body.append('description', document.getElementById('description').value);
         if (editableAccess) {
-            body.append('is_active', document.getElementById('is_active').checked);
+            const active = document.getElementById('is_active');
+            if (!active.disabled) body.append('is_active', active.checked);
             for (const key of ['roles', 'tags']) {
                 const inputs = userModalEle.querySelectorAll('input[name="' + key + '[]"]:checked');
                 body.append(key, JSON.stringify([...inputs].map(input => input.value)));

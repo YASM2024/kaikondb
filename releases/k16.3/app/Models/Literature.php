@@ -58,7 +58,7 @@ class Literature extends Model
 
     public function scopeAccessibleBy(Builder $query, User $user): Builder
     {
-        if ($user->isAdmin()) {
+        if ($user->canManageContent()) {
             return $query;
         }
 

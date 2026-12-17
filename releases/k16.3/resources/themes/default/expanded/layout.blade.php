@@ -1,6 +1,6 @@
 <x-kaikon::app-layout>
     <x-slot:additionalStyles>
-        <link rel="stylesheet" href="{{ url('/themes/default/css/forms.css') }}">
+        <link rel="stylesheet" href="{{ \App\Support\Distribution::url('themes/default/css/forms.css') }}">
         {{ $styles ?? '' }}
     </x-slot:additionalStyles>
 

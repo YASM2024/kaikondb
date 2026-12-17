@@ -20,9 +20,17 @@ class Role extends Model
     protected $table = 'roles';
     protected $guarded = ['id',]; 
 
-    public function scopeAssignable(\Illuminate\Database\Eloquent\Builder $query): void
+    public const RANKS = ['999', '900', '010', '001'];
+
+    public static function basic(): self
     {
-        $query->where('code', '!=', '999')->where('name', '!=', 'Administrator');
+        return self::firstOrCreate(['code' => '001'], ['name' => 'User']);
     }
-    
+
+    public static function normalizeRanks(array $codes): array
+    {
+        $rank = array_values(array_intersect(self::RANKS, $codes))[0] ?? '001';
+
+        return [$rank, ...array_diff($codes, self::RANKS)];
+    }
 }

@@ -73,7 +73,7 @@ class SectionMaintenanceGate
             return false;
         }
 
-        return $user->isAdmin() || $user->isDeveloper();
+        return $user->canManageContent();
     }
 
     public static function message(string $section): ?string

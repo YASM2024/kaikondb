@@ -24,11 +24,21 @@ export function addModalEventListeners(){
             DOM.ModalLabel.innerText = json.photo_title;
             DOM.viewDataPlace.innerText = json.place;
             DOM.viewDataDate.innerText = json.date;
-            DOM.viewDataPhotographer.innerHTML = `
-            <div id="openProfileBtn" class="d-inline cursor-pointer" data-bs-target="#profileModal" data-bs-whatever="${json.user_id}" data-bs-toggle="modal">
-                <img src="./storage/profile/${json.icon}" class="round img-fluid" style="width:1.4em; height:1.4em; border-radius:50%;">
-                <u>${json.show_name}</u>
-            </div>`;
+            const profile = document.createElement('span');
+            profile.id = 'openProfileBtn';
+            profile.className = 'd-inline cursor-pointer';
+            profile.dataset.bsTarget = '#profileModal';
+            profile.dataset.bsWhatever = json.user_id;
+            profile.dataset.bsToggle = 'modal';
+            const icon = document.createElement('img');
+            icon.src = './storage/profile/' + encodeURIComponent(json.icon || 'anonymousIcon.svg');
+            icon.className = 'round img-fluid';
+            icon.alt = '';
+            icon.style.cssText = 'width:1.4em; height:1.4em; border-radius:50%;';
+            const name = document.createElement('u');
+            name.textContent = json.show_name;
+            profile.append(icon, ' ', name);
+            DOM.viewDataPhotographer.replaceChildren(profile);
             DOM.viewDataMemo.innerText = json.memo;
 
             DOM.viewDataPlace.setAttribute('value', json.place);
@@ -63,9 +73,9 @@ export function addModalEventListeners(){
     DOM.ModalLabel.innerText = 'title';
     DOM.viewDataPlace.innerText = 'place';
     DOM.viewDataDate.innerText = 'date';
-    DOM.viewDataPhotographer.innerHTML = '<div>photographer</div>';
+    DOM.viewDataPhotographer.textContent = 'photographer';
     DOM.viewDataMemo.innerText = 'memo';
-    DOM.photo_url.setAttribute('src', `../storage/img/wait.png`);
+    DOM.photo_url.setAttribute('src', window.waitImg || '../storage/img/wait.png');
     document.querySelectorAll('.view_data').forEach(function(ele){ele.removeAttribute('value')})
     DOM.photoModal.setAttribute('code','')
     })

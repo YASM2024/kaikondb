@@ -8,12 +8,17 @@
         <title>{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
-        <link rel="shortcut icon" href="{{ url('/themes/default/assets/favicon.ico') }}">
+        <link rel="shortcut icon" href="{{ \App\Support\Distribution::url('themes/default/assets/favicon.ico') }}">
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if (\Illuminate\Support\Facades\Vite::isRunningHot() || (app()->runningUnitTests() && ! config('app.test_distribution')))
+            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @else
+            <link rel="stylesheet" href="{{ \App\Support\Distribution::url('resources/css/app.css') }}">
+            <script type="module" src="{{ \App\Support\Distribution::url('resources/js/app.js') }}"></script>
+        @endif
     </head>
     <body class="font-sans text-gray-900 antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">

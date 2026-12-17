@@ -2,7 +2,6 @@
 
 namespace App\Listeners;
 
-use App\Http\Controllers\UserController;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 
@@ -15,6 +14,6 @@ class AssignDefaultUserRole
             return;
         }
 
-        app(UserController::class)->assignRoleIfNotExists($user, 'User');
+        $user->ensureMemberRole();
     }
 }

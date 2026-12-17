@@ -28,7 +28,7 @@
 - サーバサイドOS：LINUX
 - WEBサーバ：Apache
 - データベース：MySQL
-- サーバサイドプログラム：PHP 8.4.1 以上（PHP 8 系）
+- サーバサイドプログラム：PHP 8.5系推奨（Composerの下限は8.4.1）
 - クライアントプログラム：JavaScript
 
 #### PHP 拡張
@@ -109,7 +109,7 @@ npm ci
 npm run build
 ```
 
-PHP のパッケージは Composer で、認証画面の JavaScript / CSS は npm で解決します。
+PHP のパッケージは Composer で、全テーマの JavaScript / CSS は npm と Vite で解決します。
 初期データの自治体CSVは `database/seeders/data/000925835.csv` です。地点のCSVを追加する場合は、同じディレクトリでファイル名を `*landmarks*.csv` に合わせます。
 
 3. `releases/k16.3/` からルートに戻り、`share` に移動します。`.env` がない場合だけ `.env.example` をコピーします。
@@ -266,5 +266,65 @@ ln -s /var/www/html/[project_name]/share/public /var/www/html/[project_open_name
 ```
 
 - ファビコンを設定します。プロジェクト側の ../../share/public/themes/default/assets/favicon.ico を差し替えます。
-- 認証画面の CSS / JavaScript を変更したときは、同じ環境で `npm run build` を再実行し、生成された `../../share/public/build` を配置し直します。
+- 静的ファイルを変更したら、次の手順で対象版を再ビルドします。
 
+### 静的ファイルの配布と再取得
+
+対象版のディレクトリで `npm ci` を実行します。開発中の `npm run dev` は認証画面のVite開発サーバーと、共有JS・テーマ原本を使用します。公開前に開発サーバーを止め、`share/public/hot` が残っていないことを確認します。開発中の再取得操作は無効です。
+
+1. 対象版と同名のディレクトリで `npm run build` を実行します。出力は `share/public/build/<版名>/` です。隔離ビルドの例は `npm run build -- --outDir ../../tasks/0032-stage/build/k16.3` です。既存の共有buildや旧版のディレクトリを消さないでください。
+2. 更新前の配布物を世代ディレクトリ、世代指定JSONも含めて退避します。別環境からの配布では、既存の正常な `distribution.json` を同じ版の `previous.json` に保管します。新しい `assets/` を追加し、`manifest.json` を配置します。最後に `distribution.json` を同じファイルシステム内で改名して切り替えます。試験時の世代指定JSONやHTMLは配布しません。
+3. 対象版の `php artisan kaikon-app:probe` と管理者メニューの「設定値一覧」で反映を確認します。配布一覧の欠落やファイル不整合がある場合は切替を止め、正常な配布物と両JSONを復元します。旧版への切り戻し時も旧版の配布ディレクトリと共有build直下の旧マニフェストを残します。
+4. HTMLは再検証を行う設定（個人向けは `Cache-Control: private, no-cache`、機密画面は `no-store`）にします。ハッシュ付きのassetsには `Cache-Control: public, max-age=31536000, immutable` を推奨します。公開ディレクトリ配下では静的ファイルのスクリプト実行と一覧表示を無効にします。
+
+通常更新はファイル内容でURLが変わります。Administrator、Developerが同じ配布物の再取得を促す場合は「設定値一覧」→「静的ファイルの配布」で対象を確認し、チェックを入れて「静的ファイルの再取得を促す」を押します。次のページ読込から全利用者に反映されます。外部CDN、投稿ファイル、セッション、業務データには作用しません。
+
+この操作にはPHPから対象版のbuildディレクトリと `share/storage/framework` への書込権限が必要です。実行ごとに配布物1組分の容量を使います。旧画面の遅延読込と復旧のため古い世代は自動削除されません。保管期間、アクセスログ、使用中の世代、切り戻し先を確認してから不要な配布物を整理してください。
+
+新規入口は `build-assets.js` に追加します。モジュールは相対import、同期実行が必要な従来のスクリプトはfilesに登録し、Bladeからは `\App\Support\Distribution::url(...)` を使用します。公開URLに日付や時刻を付ける必要はありません。
+
+### PHP 8.5系での依存更新と復旧
+
+PHP 8.5.13 と Laravel 13.48.0 で検証しました。8.4.23 でも両方のロックの拡張・バージョン要件を満たします。8.4 を継続する場合は配布先と同じ環境で回帰試験を行ってください。
+
+1. レンタルサーバーの管理画面で Web 用 PHP を確認し、SSH、cron、キューワーカーの各実行環境でも PHP の絶対パスと `php -v`、`php --ini`、`php -m` を確認します。Web と CLI は設定が異なる場合があります。アプリ README の拡張一覧、GD の PNG・JPEG 対応、利用 DB の PDO ドライバー、管理側での子プロセス起動可否を確認します。必要な環境が揃わない場合は更新を保留します。
+2. 現行の PHP 設定と実行パス、current、管理側とアプリのコード・依存一式を退避します。旧版を別名で残し、新版の作業ディレクトリで以下の検証を行います。共有設定と保存データは引き継ぎます。
+3. 切替時はメンテナンスに入り、cron とワーカーを停止します。Web・CLI の PHP と管理側を更新し、対象版を切り替えます。PHP-FPM またはホスティング側の PHP を再起動し、キャッシュを再生成してから Web と CLI の動作を確認し、ワーカーと cron を再開します。
+4. 異常時は処理を停止し、current と管理側一式、旧 PHP の設定・実行パスをセットで戻します。旧版のロックと vendor を照合し、PHP を再起動してログイン、写真、管理コマンドを確認後、旧 PHP でワーカーと cron を再開します。版の切り戻しだけでは管理側と PHP は戻りません。
+
+Laravel 13系、Intervention Image 4系を使用します。アプリと[共通管理コマンド](../../management/README.md#php-85系での依存更新と復旧)は別々のロックファイルから配布します。旧版のコード、依存一式、各ロックファイルを復旧用に保管してください。
+
+ルートから始め、配布先と同じPHP・拡張の隔離したテスト環境で確認します。
+
+```sh
+cd releases/k16.3
+composer validate
+composer install --prefer-dist --no-interaction
+composer check-platform-reqs
+composer audit --locked
+composer audit --locked --no-dev
+cd ../..
+php artisan test
+```
+
+ルートのテストは `current` が対象版を指す場合の手順です。別の版を検証する場合はその版のディレクトリから実行します。開発依存を省く配布物は別の空の作業場所で `composer install --no-dev --prefer-dist --no-interaction` と `composer check-platform-reqs --no-dev` で確認します。
+
+配布時はメンテナンス中にワーカーと定期処理を止め、検証済みのアプリと依存一式を揃えて反映します。認証・検索・写真表示を確認し、常駐処理を再起動します。異常時は旧コードと旧依存一式を組で戻すか、旧ロックから同条件で再構築してください。管理側も復旧し、動作と旧版の勧告を確認してから公開を再判断します。この依存更新のために共有DBや利用者ファイルを巻き戻す必要はありません。
+
+### 依存関係の定期監査
+
+公開前、依存関係の変更後、毎月の初回点検時に、対象版のディレクトリで実行します。管理コマンドは別のロックファイルを使うため、[管理側の監査](../../management/README.md#依存関係の定期監査)も実施します。
+
+公開レジストリへ照会可能な環境で、依存名と配布元に非公開情報がないことを確認してから実行します。認証情報、環境設定、プロジェクトファイルは送付しません。
+
+```sh
+cd releases/k16.3
+composer audit --locked --no-dev --no-plugins --no-scripts
+composer audit --locked --no-plugins --no-scripts
+npm audit --package-lock-only --omit=dev --ignore-scripts
+npm audit --package-lock-only --include=dev --ignore-scripts
+```
+
+各ツールの1回目が本番依存、2回目が開発依存を含む全体です。差分を開発専用として記録します。npmの開発依存からブラウザに配布されるコードもあるため、全体の結果も確認します。必要なら各コマンドにComposerは `--format=json`、npmは `--json` を追加してください。
+
+各実行直後にPowerShellでは `$LASTEXITCODE`、Linuxでは `$?` を確認し、ルートの対象タスクに日時・版・コマンド・終了コード・対象件数・勧告ID・対象版と修正版・影響範囲・担当・期限を記録します。通信失敗や応答の欠落、監査対象外は未評価として再確認します。重大・高の未解消分は公開前に修正するか、保留理由を添えて承認者に報告します。監査中に自動更新は行わず、更新後には再監査と回帰試験を実施します。

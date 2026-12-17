@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
+use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
 
@@ -68,7 +69,7 @@ class PhotoController extends Controller
 
         $photos = $photos->where('photo_title','LIKE', "%{$request->keyword}%")
             ->where('photos.user_id','LIKE', $user_id);
-        $photos = DateTextOrder::descending($photos, 'photos.date', 'photos.id')
+        $photos = DateTextOrder::descending($photos)
             ->paginate(12)->withQueryString();
 
         $photographers = Photo::join('profiles','profiles.user_id','=','photos.user_id')
@@ -122,9 +123,9 @@ class PhotoController extends Controller
                 $photos_tmp = $photos_tmp->where('date', 'like', "%{$request->date}%");
             }
 
-            DateTextOrder::descending($photos_tmp, 'photos.date', 'photos.id');
+            DateTextOrder::descending($photos_tmp);
 
-            if (Auth::check() && Auth::user()->isAdmin()) {
+            if (Auth::check() && Auth::user()->canManageContent()) {
                 // 管理者は全ての写真を表示
                 $photos = $photos_tmp
                     ->select("id", "code", "url", "thumbnail_url", "photo_title", "date", "place", "user_id", "memo", "approved_at")
@@ -164,76 +165,80 @@ class PhotoController extends Controller
         return view('kaikon::ja.photo.form');
     }
 
-    public function create( Request $request ){
-        $inputs = $request->all();
-        $rules = [
-            'name' => 'required | string',
-            'place' => 'nullable | string',
-            'date' => 'nullable | string',
-            'memo' => 'nullable | string',
+    public function create(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'name' => 'required|string',
+            'photographer' => 'nullable|string',
+            'place' => 'nullable|string',
+            'date' => 'nullable|string',
+            'memo' => 'nullable|string',
             'terms_agreed' => 'required|accepted',
-        ];
-        $validation = Validator::make($inputs, $rules);
-        if ($validation->fails()) {
-            return response()->json(['message' => '利用規約への同意が必要です'], 422);
-        }
-        $data = $inputs;
-        $data['action_type'] = 'create';
-
-        if( $request->verified ){
-            try {
-                $photo = $request->file('image_file');
-                if(isset($photo)){
-                    $img_file_name = now()->format('YmdHisu').CRC32($request->photographer).'.png';
-                    $code = sha1(now()->format('YmdHisu').$request->photographer);
-                    $place = isset($request->place) ? $request->place : '';
-                    $date = isset($request->date) ? $request->date : '';
-                    $memo = isset($request->memo) ? $request->memo : '';
-                    $random_sp_id = 0;
-                    
-                    $imageManager = ImageManager::gd();
-                    $img1 = $imageManager->read($photo);
-                    $img2 = $imageManager->read($photo);
-                    $privateDir = PhotoFiles::privateDirectory();
-                    $img1->scaleDown(width: 800)//アスペクト比を維持
-                        ->save($privateDir.DIRECTORY_SEPARATOR.$img_file_name);
-                    $img2->scaleDown(width: 200)//アスペクト比を維持
-                        ->save($privateDir.DIRECTORY_SEPARATOR.'thumbnailphoto'.$img_file_name);
-
-                    $result = Photo::create([
-                        'code' => $code,
-                        'url' => $img_file_name,
-                        'thumbnail_url' => 'thumbnailphoto'.$img_file_name,
-                        'photo_title' => $request->name, 
-                        'date' => $date,
-                        'place' => $place,
-                        'photographer' => $request->photographer,
-                        'user_id' => Auth::user()->id,
-                        'memo' => $memo,
-                        'heart' => 0,
-                        'random_sp_id' => 0,//$random_sp_id,
-                        'approved_at' => null,
-                        'agreed_at' => now(),
-                        'delpass' => "1",//Hash::make($request->password), 
-                        'error_count' => 0
-                    ]);
-
-                    PhotoHistory::recordFrom($result, 'create', Auth::user()->id);
-
-                    $data = ['photographer'=>Auth::user()->name];
-                    //管理者にメールを送信
-                    Mail::send('kaikon::emails.photo-create', $data, function($message){
-                        $message->to(config('kaikon.Email'), config('kaikon.Administrator'))->subject('kai-kon: 写真投稿通知');
-                    });
-
-                    return ['result'=>'success'];
-                    
+            'image_file' => ['bail', 'required', 'file', 'max:2048', function ($key, $file, $fail) {
+                if (! PhotoFiles::validUpload($file)) {
+                    $fail('JPEG・PNG・BMP形式で、各辺8192px以下、1600万画素以下の写真を選択してください。');
                 }
-            } catch (\Exception $e) {
-                abort(500);
-            }
+            }],
+        ], [
+            'terms_agreed.required' => '利用規約への同意が必要です',
+            'terms_agreed.accepted' => '利用規約への同意が必要です',
+        ]);
+        if ($validation->fails()) {
+            return response()->json([
+                'message' => $validation->errors()->first(),
+                'errors' => $validation->errors(),
+            ], 422);
         }
-        abort(400);
+        abort_unless($request->verified, 400);
+
+        try {
+            $image = (new ImageManager(Driver::class))->decodeSplFileInfo($request->file('image_file'));
+        } catch (\Intervention\Image\Exceptions\DecoderException $e) {
+            $message = '写真を読み込めませんでした。';
+            return response()->json(['message' => $message, 'errors' => ['image_file' => [$message]]], 422);
+        }
+
+        $name = bin2hex(random_bytes(16)).'.png';
+        $thumb = 'thumbnailphoto'.$name;
+        $disk = Storage::disk('local');
+        try {
+            foreach ([$name => 800, $thumb => 200] as $filename => $width) {
+                $png = $image->scaleDown(width: $width)->encodeUsingFileExtension('png');
+                if (! $disk->put(PhotoFiles::relative($filename), (string) $png)) {
+                    throw new \RuntimeException('写真の保存に失敗しました。');
+                }
+            }
+
+            DB::transaction(function () use ($request, $name, $thumb) {
+                $photo = Photo::create([
+                    'code' => bin2hex(random_bytes(20)),
+                    'url' => $name,
+                    'thumbnail_url' => $thumb,
+                    'photo_title' => $request->name,
+                    'date' => $request->date ?? '',
+                    'place' => $request->place ?? '',
+                    'photographer' => $request->photographer ?? '',
+                    'user_id' => Auth::id(),
+                    'memo' => $request->memo ?? '',
+                    'heart' => 0,
+                    'random_sp_id' => 0,
+                    'approved_at' => null,
+                    'agreed_at' => now(),
+                    'delpass' => '1',
+                    'error_count' => 0,
+                ]);
+                PhotoHistory::recordFrom($photo, 'create', Auth::id());
+            });
+        } catch (\Throwable $e) {
+            $disk->delete([PhotoFiles::relative($name), PhotoFiles::relative($thumb)]);
+            throw $e;
+        }
+
+        Mail::send('kaikon::emails.photo-create', ['photographer' => Auth::user()->name], function ($message) {
+            $message->to(config('kaikon.Email'), config('kaikon.Administrator'))->subject('kai-kon: 写真投稿通知');
+        });
+
+        return ['result' => 'success'];
     }
 
     public function show(Request $request, int $id)
@@ -322,13 +327,14 @@ class PhotoController extends Controller
 
         return Storage::disk($disk)->response($relative, $name, [
             'Content-Type' => 'image/png',
+            'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => $approved ? 'public, max-age=86400' : 'private, no-store',
         ]);
     }
 
     public function download(){
         
-        if (Auth::check() && Auth::user()->isAdmin()){
+        if (Auth::check() && Auth::user()->canManageContent()){
             $photos = Photo::all();
         }else{
             $photos = Photo::where('photos.user_id', Auth::user()->id )->get();
@@ -527,7 +533,7 @@ class PhotoController extends Controller
             $query->where('photos.date', 'like', '%' . $request->input('date') . '%');
         }
 
-        $query->orderBy($sortColumn, $dir);
+        $query->orderBy($sortColumn, $dir)->orderBy('photos.id', $dir);
 
         return [$query, $status, $sort, $dir];
     }
@@ -540,16 +546,29 @@ class PhotoController extends Controller
     /** @return array{0: string, 1: string, 2: string} */
     private function resolveAdminSort(Request $request): array
     {
-        $sort = $request->query('sort', 'created_at');
-        $dir = strtolower($request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
-        $sortColumn = match ($sort) {
+        $request->validate([
+            'sort' => 'nullable|string',
+            'dir' => 'nullable|string',
+            'author' => 'nullable|string',
+            'species' => 'nullable|string',
+            'place' => 'nullable|string',
+            'created_at' => 'nullable|string',
+            'date' => 'nullable|string',
+        ]);
+        $columns = [
+            'created_at' => 'photos.created_at',
             'show_name' => 'show_name',
             'photo_title' => 'photos.photo_title',
             'approved_at' => 'photos.approved_at',
-            default => 'photos.created_at',
-        };
+        ];
+        $sort = $request->query('sort', 'created_at');
+        $dir = strtolower((string) $request->query('dir', 'desc'));
+        if (! isset($columns[$sort]) || ! in_array($dir, ['asc', 'desc'], true)) {
+            $sort = 'created_at';
+            $dir = 'desc';
+        }
 
-        return [$sort, $dir, $sortColumn];
+        return [$sort, $dir, $columns[$sort]];
     }
 
     private function formatAdminPhoto(object $photo, string $status): array
@@ -621,7 +640,7 @@ class PhotoController extends Controller
             return true;
         }
 
-        return $viewer->isAdmin() || $viewer->isModerator();
+        return $viewer->canModerate();
     }
 
     private function concealAllUnapproved(): void
@@ -694,7 +713,7 @@ class PhotoController extends Controller
         }
 
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->isModerator()) {
+        if (!$user->canModerate()) {
             abort(404);
         }
 
@@ -716,7 +735,7 @@ class PhotoController extends Controller
         if( $photo == null ){
             return ['result'=>'error'];
         }
-        if( Auth::user()->isAdmin() == false && !Auth::user()->isModerator() ){
+        if( !Auth::user()->canModerate() ){
             return ['result'=>'error'];
         }
         DB::beginTransaction();

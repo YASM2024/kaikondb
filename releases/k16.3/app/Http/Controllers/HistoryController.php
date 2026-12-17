@@ -62,7 +62,7 @@ class HistoryController extends Controller
 
     public function entries(Request $request, string $type)
     {
-        $this->ensureModerator();
+        $this->ensureContentManager();
         $this->ensureAllowedType($type);
 
         $days = $this->resolveDays($request);
@@ -82,7 +82,7 @@ class HistoryController extends Controller
 
     private function renderPage(Request $request, string $type, string $entriesRouteName): View
     {
-        $this->ensureModerator();
+        $this->ensureContentManager();
         $this->ensureAllowedType($type);
 
         $days = $this->resolveDays($request);
@@ -175,14 +175,14 @@ class HistoryController extends Controller
         ];
     }
 
-    private function ensureModerator(): User
+    private function ensureContentManager(): User
     {
         if (!Auth::check()) {
             abort(403);
         }
 
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->isModerator()) {
+        if (!$user->canManageContent()) {
             abort(403);
         }
 

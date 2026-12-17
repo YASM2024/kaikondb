@@ -40,6 +40,6 @@
                 ],
             };
         </script>
-        <script src="{{ url('/js/components/admin/statistics.js') }}"></script>
+        <script src="{{ \App\Support\Distribution::url('js/components/admin/statistics.js') }}"></script>
     </x-slot:scripts>
 </x-kaikon::app-layout>

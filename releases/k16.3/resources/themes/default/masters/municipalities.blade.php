@@ -1,7 +1,6 @@
 <x-kaikon::masters.page
     header="市町村マスタ"
     script="/js/components/masters/municipality.js"
-    :script-version="filemtime(public_path('js/components/masters/municipality.js'))"
 >
     <div class="container py-4">
         <x-kaikon::masters.toolbar

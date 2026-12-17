@@ -30,7 +30,7 @@ class DocumentController extends Controller
         $user = Auth::user();
 
         // [編集タグをもつModerator] or [Administrator] のみアクセス可能
-        if ($user->isAdmin()) {
+        if ($user->canManageContent()) {
             $documents = Document::where('literature_id', $request->literature_id)->get();
         } elseif ($user->isModerator()) {
             $tags = $user->tags->pluck('id');
@@ -67,12 +67,18 @@ class DocumentController extends Controller
         $user = Auth::user();
         $user->load(['roles', 'tags']);
 
-        if (!$user->isAdmin() && !$user->sharesTagsWithLiterature($literature)) {
+        if (!$user->canManageContent() && !$user->sharesTagsWithLiterature($literature)) {
             abort(403, 'Unauthorized action.');
         }
 
         $request->validate([
-            'document_file' => 'required|file|mimes:pdf|max:51200',
+            'document_file' => ['bail', 'required', 'file', 'max:51200', 'extensions:pdf', 'mimes:pdf',
+                function ($key, $file, $fail) {
+                    if (! $this->hasPdfStructure($file->getPathname())) {
+                        $fail('PDFの形式を確認できませんでした。');
+                    }
+                },
+            ],
             'literature_id' => 'nullable|integer',
         ]);
 
@@ -81,7 +87,7 @@ class DocumentController extends Controller
             return $this->uploadResponse($request, false, 'ファイルが選択されていません。');
         }
 
-        $save_file_name = now()->format('YmdHisu').'.pdf';
+        $save_file_name = bin2hex(random_bytes(16)).'.pdf';
         $storedPath = null;
         $document = null;
 
@@ -99,14 +105,14 @@ class DocumentController extends Controller
                     throw new \RuntimeException('documentsテーブルへの登録に失敗しました。');
                 }
 
-                $storedPath = $uploadedFile->storeAs('documents', $save_file_name);
-                if ($storedPath === false || !Storage::exists($storedPath)) {
+                $storedPath = $uploadedFile->storeAs('documents', $save_file_name, 'local');
+                if ($storedPath === false || !Storage::disk('local')->exists($storedPath)) {
                     throw new \RuntimeException('ファイルの保存に失敗しました。');
                 }
             });
         } catch (\Throwable $e) {
             if ($storedPath !== null && $storedPath !== false) {
-                Storage::delete($storedPath);
+                Storage::disk('local')->delete($storedPath);
             }
 
             report($e);
@@ -126,7 +132,7 @@ class DocumentController extends Controller
 
         if (!$persisted) {
             if ($storedPath !== null && $storedPath !== false) {
-                Storage::delete($storedPath);
+                Storage::disk('local')->delete($storedPath);
             }
 
             return $this->uploadResponse($request, false, '文献の登録を確認できませんでした。');
@@ -168,7 +174,7 @@ class DocumentController extends Controller
         // [編集タグをもつModerator] or [Administrator] のみアクセス可能
         $required_tag_id = Document::where( 'id', $document_id )->first()->tag_id;
         if (!Auth::check() || 
-                (!Auth::user()->isAdmin() && !Auth::user()->hasTag($required_tag_id))
+                (!Auth::user()->canManageContent() && !Auth::user()->hasTag($required_tag_id))
             ) {
                 abort(403, 'Unauthorized action.');
             }
@@ -191,10 +197,10 @@ class DocumentController extends Controller
     {
         $document = Document::where('file_name', $file_name)->firstOrFail();
         $user = Auth::user();
-        abort_unless($user && ($user->isAdmin() || $user->hasTag($document->tag_id)), 403);
+        abort_unless($user && ($user->canManageContent() || $user->hasTag($document->tag_id)), 403);
 
         $path = self::$pdf_path . $document->file_name;
-        if (! Storage::exists($path) || ! Storage::delete($path)) {
+        if (! Storage::disk('local')->exists($path) || ! Storage::disk('local')->delete($path)) {
             return response()->json(['message' => 'ファイル削除に失敗しました。'], 500);
         }
 
@@ -205,23 +211,44 @@ class DocumentController extends Controller
         return response()->json(['message' => 'ファイル削除に成功しました。']);
     }
 
-    public function open( string $file_name ){
-        // [編集タグをもつModerator] or [Administrator] のみアクセス可能
-        $required_tag_id = Document::where('file_name', $file_name)->first()->tag_id;
-        if (!Auth::check() || 
-                (!Auth::user()->isAdmin() && !Auth::user()->hasTag($required_tag_id))
-            ) {
-                abort(403, 'Unauthorized action.');
-            }
+    // 従来の相互参照表と PDF 1.5 以降の相互参照ストリームに対応する。
+    private function hasPdfStructure(string $path): bool
+    {
+        $file = new \SplFileObject($path, 'rb');
+        if (! preg_match('/^%PDF-(1\.[0-7]|2\.0)[\r\n]/', $file->fread(10))) {
+            return false;
+        }
 
-        $file_path = self::$pdf_path . $file_name;
-        abort_if(!Storage::exists($file_path), 404);
-    
-        return response()->make(Storage::get($file_path), 200, [
-          'Content-Type'        => 'application/pdf',
-          'Content-Disposition' => 'inline; filename="' . $file_name . '"'
+        $file->fseek(max(0, $file->getSize() - 4096));
+        $tail = $file->fread(4096);
+        if (! preg_match('/startxref\s+(\d+)\s+%%EOF\s*\z/', $tail, $match)) {
+            return false;
+        }
+
+        $offset = (int) $match[1];
+        if ($offset < 9 || $offset >= $file->getSize() || $file->fseek($offset) !== 0) {
+            return false;
+        }
+
+        $xref = $file->fread(4096);
+        return preg_match('/^xref\s+\d+\s+\d+\s/', $xref) === 1
+            || preg_match('/^\d+\s+\d+\s+obj\s*<<.*?\/Type\s*\/XRef\b/s', $xref) === 1;
+    }
+
+    public function open(string $file_name)
+    {
+        $document = Document::where('file_name', $file_name)->firstOrFail();
+        $user = Auth::user();
+        abort_unless($user && ($user->canManageContent() || $user->hasTag($document->tag_id)), 403);
+
+        $disk = Storage::disk('local');
+        $path = self::$pdf_path.$document->file_name;
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, $document->file_name, [
+            'Content-Type' => 'application/pdf',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
-    
-
 }

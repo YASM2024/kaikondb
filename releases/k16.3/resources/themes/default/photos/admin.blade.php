@@ -21,7 +21,7 @@
 
 <x-kaikon::app-layout>
     <x-slot:additionalStyles>
-        <link rel="stylesheet" href="{{ url('/themes/default/css/photos.css') }}">
+        <link rel="stylesheet" href="{{ \App\Support\Distribution::url('themes/default/css/photos.css') }}">
     </x-slot:additionalStyles>
 
     <x-slot:header>昆虫写真承認・差戻し</x-slot:header>
@@ -127,8 +127,8 @@
 
     @if ($photos->total() > 0)
         <x-slot:scripts>
-            <script src="{{ url('/js/paginationMessage.js') }}"></script>
-            <script src="{{ url('/js/nextPageLoader.js') }}"></script>
+            <script src="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
+            <script src="{{ \App\Support\Distribution::url('js/nextPageLoader.js') }}"></script>
             <script>
                 window.photoAdminConfig = {
                     approveUrlTemplate: @json(url('/photos/__ID__/approve')),
@@ -147,7 +147,7 @@
                     },
                 };
             </script>
-            <script src="{{ url('/js/components/photos/admin.js') }}"></script>
+            <script src="{{ \App\Support\Distribution::url('js/components/photos/admin.js') }}"></script>
         </x-slot:scripts>
     @endif
 </x-kaikon::app-layout>

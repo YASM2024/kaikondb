@@ -33,7 +33,7 @@ test('administrator creates an account and the owner verifies it after login', f
     $this->assertAuthenticatedAs($admin);
     $owner = User::whereEmail($this->fields['email'])->firstOrFail();
     expect($owner->hasVerifiedEmail())->toBeFalse()
-        ->and($owner->roles)->toBeEmpty()
+        ->and($owner->roles->pluck('name')->all())->toBe(['User'])
         ->and($owner->password)->not->toBe($this->fields['password']);
     Notification::assertNothingSent();
     $this->post('/logout');

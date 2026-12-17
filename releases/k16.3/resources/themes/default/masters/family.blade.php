@@ -1,7 +1,6 @@
 <x-kaikon::masters.page
     header="分類マスタ - Familyマスタ"
     script="/js/components/masters/family.js"
-    :script-version="filemtime(public_path('js/components/masters/family.js'))"
 >
     <div class="container py-4">
         <x-kaikon::masters.toolbar

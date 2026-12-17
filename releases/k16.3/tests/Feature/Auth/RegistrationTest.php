@@ -19,6 +19,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
+    expect(auth()->user()->roles()->pluck('name')->all())->toBe(['User']);
     $response->assertRedirect(route('dashboard', absolute: false));
     expect((int) \App\Models\User::query()->where('email', 'test@example.com')->value('is_active'))->toBe(1);
 });

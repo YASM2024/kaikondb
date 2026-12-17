@@ -8,8 +8,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class DateTextOrder
 {
-    public static function descending(Builder $query, string $column, string $tieBreaker): Builder
+    public static function descending(Builder $query): Builder
     {
+        [$column, $tieBreaker] = match ($query->getModel()::class) {
+            \App\Models\Photo::class => ['photos.date', 'photos.id'],
+            \App\Models\Specimen::class => ['specimens.collection_date_text', 'specimens.id'],
+        };
         $connection = $query->getQuery()->getConnection();
         $column = $connection->getQueryGrammar()->wrap($column);
         $sqlite = $connection->getDriverName() === 'sqlite';

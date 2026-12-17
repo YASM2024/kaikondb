@@ -19,7 +19,7 @@ use Throwable;
 
 class KaikonAdmin extends Command
 {
-    private const ADMIN_ROLES = ['Administrator', 'Developer', 'Moderator', 'User'];
+    private const ADMIN_ROLES = ['Administrator'];
 
     protected $signature = 'kaikon:admin
         {--recover : 既存の管理者を無効化し、新しい管理者を登録する}';

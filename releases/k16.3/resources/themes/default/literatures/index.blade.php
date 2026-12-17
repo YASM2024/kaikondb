@@ -41,7 +41,7 @@
               検索
             </button>
           </li>
-          @if (Auth::check() && Auth::user()->isModerator())
+          @if (Auth::check() && Auth::user()->canModerate())
           <li class="nav-item" role="presentation">
             <a class="nav-link px-3" id="tab-post" href="{{ route('literature.create') }}">
               登録
@@ -192,15 +192,15 @@
 
   
   @slot('scripts')
-    <script src="{{ asset('js/components/registration-tabs.js') }}"></script>
-    <script src ="./js/paginationMessage.js"></script>
-    <script src ="./js/nextPageLoader.js"></script>
+    <script src="{{ \App\Support\Distribution::url('js/components/registration-tabs.js') }}"></script>
+    <script src ="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
+    <script src ="{{ \App\Support\Distribution::url('js/nextPageLoader.js') }}"></script>
     <script>
       window.home_url = `{{url('/')}}`;
       window.authenticated = {{ Auth::check() ? 'true' : 'false' }};
       window.searchResult = `{{ __('messages.SearchResult') }}`;
     </script>
-    <script type="module" src="./js/components/literatures/main.js"></script>
+    <script type="module" src="{{ \App\Support\Distribution::url('js/components/literatures/main.js') }}"></script>
   @endslot
   
 </x-kaikon::app-layout>

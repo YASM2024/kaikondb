@@ -29,7 +29,7 @@ test('admin creates one unverified account and sends a signed link immediately',
     $user = User::sole();
     expect($user->email)->toBe('first@example.com')
         ->and($user->hasVerifiedEmail())->toBeFalse()
-        ->and($user->roles()->count())->toBe(4);
+        ->and($user->roles()->pluck('name')->all())->toBe(['Administrator']);
     $messages = Mail::mailer()->getSymfonyTransport()->messages();
     expect($messages)->toHaveCount(1);
     $text = $messages->first()->getOriginalMessage()->getTextBody();

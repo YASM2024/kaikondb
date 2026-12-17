@@ -3,5 +3,5 @@
     {{ $header }}
     @endslot
 
-{!! $body !!}
+    {{ \App\Support\ExpandedPageHtml::render($body) }}
 </x-kaikon::app-layout>

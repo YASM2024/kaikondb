@@ -1,4 +1,4 @@
-<x-kaikon::masters.page header="ユーザ・ロール・タグ管理" script="/js/components/admin/users/index.js" script-version="20261215-2">
+<x-kaikon::masters.page header="ユーザ・ロール・タグ管理" script="/js/components/admin/users/index.js">
     @php
         $tabs = ['users' => 'ユーザ', 'roles' => 'ロール', 'tags' => 'タグ'];
         $tab = array_key_exists((string) request('tab'), $tabs) ? request('tab') : 'users';

@@ -22,11 +22,7 @@ class EnsureUserIsDeveloper
             abort(403, 'Unauthorized');
         }
 
-        $roles = Auth::user()->roles;
-        $isDeveloper = $roles->contains('name', 'Developer');
-        $isAdministrator = $roles->contains('name', 'Administrator');
-
-        if (!$isDeveloper && !$isAdministrator) {
+        if (! Auth::user()->isDeveloper()) {
             abort(403, 'Unauthorized');
         }
 

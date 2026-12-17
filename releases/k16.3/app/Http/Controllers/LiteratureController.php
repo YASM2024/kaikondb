@@ -80,7 +80,7 @@ class LiteratureController extends Controller
             ->groupBy('orders.id', 'orders.order_ja', 'orders.order', 'orders.code')
             ->orderBy('orders.code');
     
-        if (!Auth::check() || !Auth::user()->isAdmin()) {
+        if (!Auth::check() || !Auth::user()->canManageContent()) {
             $query->having('count_orderId', '>', 20);
         }
 
@@ -95,7 +95,7 @@ class LiteratureController extends Controller
             ->selectRaw('COUNT(journals.id) as count_journalId')
             ->groupBy('journals.id', 'journals.journal_name_ja', 'journals.journal_name_en', 'journals.journal_code');
     
-        if (!Auth::check() || !Auth::user()->isAdmin()) {
+        if (!Auth::check() || !Auth::user()->canManageContent()) {
             $query->having('count_journalId', '>', 20);
         }
     
@@ -160,15 +160,7 @@ class LiteratureController extends Controller
             }
 
     
-            $locale = session('locale') == 'en' ? '_en' : '';
-            $literatures_tmp = $literatures_tmp->select('random_id', "title{$locale} as title")
-                ->selectRaw("CONCAT(author{$locale}, ',', year, '.', journal_name{$locale}, '.', vol_no, ':', page) AS summary");
-            
-    
-            if (Auth::check()) {
-                $literatures_tmp = $literatures_tmp->addSelect('literatures.id as id');
-            }
-
+            // Select the fixed Japanese or English projection only after counting.
             $count = $literatures_tmp->count();
     
             $literatures_tmp = $literatures_tmp->groupBy('literatures.id')
@@ -203,7 +195,7 @@ class LiteratureController extends Controller
                     ->groupBy('literatures.id', 'literatures.title', 'literatures.title_en', 'literatures.language_id', 'author', 'year', 'journal_name_ja', 'vol_no', 'page', 'random_id');
             }
         
-            if (Auth::check() && Auth::user()->isAdmin()) {
+            if (Auth::check() && Auth::user()->canManageContent()) {
                 $json['too_many'] = false;
                 $literatures = $literatures_tmp->paginate(10);
                 $json = array_merge($json, $literatures->toArray());
@@ -388,7 +380,7 @@ class LiteratureController extends Controller
 
     private function assertCanAccessLiterature(User $user, Literature $literature): void
     {
-        if (!Auth::check() || (!$user->isAdmin() && !$user->sharesTagsWithLiterature($literature))) {
+        if (!Auth::check() || (!$user->canManageContent() && !$user->sharesTagsWithLiterature($literature))) {
             abort(403, 'Unauthorized action.');
         }
     }
@@ -508,9 +500,9 @@ class LiteratureController extends Controller
             'documents' => $documents,
             'orders' => $orders,
             'selectedOrderIds' => $selectedOrderIds,
-            'canEditLiteratureTags' => $user->isAdmin(),
-            'tags' => $user->isAdmin() ? $this->getTagsForLiteratureForm() : null,
-            'selectedTagIds' => $user->isAdmin() ? $this->getSelectedLiteratureTagIds($literature) : [],
+            'canEditLiteratureTags' => $user->canManageContent(),
+            'tags' => $user->canManageContent() ? $this->getTagsForLiteratureForm() : null,
+            'selectedTagIds' => $user->canManageContent() ? $this->getSelectedLiteratureTagIds($literature) : [],
             'languageOptions' => $this->literatureLanguageOptions(),
             'formConfig' => $this->buildLiteratureFormConfig($orders, $selectedOrderIds),
         ]);
@@ -571,7 +563,7 @@ class LiteratureController extends Controller
         }
 
         $user = $this->currentUser();
-        if (!$user->isAdmin() && !$user->isModerator()) {
+        if (!$user->canModerate()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -765,7 +757,7 @@ class LiteratureController extends Controller
         $this->assertCanAccessLiterature($user, $literature);
 
         $tagIds = $literature->getTagIds();
-        if ($user->isAdmin()) {
+        if ($user->canManageContent()) {
             $submittedTagIds = $this->parseLiteratureTagIds($inputs['tags'] ?? []);
             $tagError = $this->validateLiteratureTagIds($submittedTagIds);
             if ($tagError !== null) {
@@ -780,7 +772,7 @@ class LiteratureController extends Controller
         $data['language_id'] = (int) $data['language_id'];
         $data['tag_ids'] = $tagIds;
         $data['tag_labels'] = $this->formatTagLabels($tagIds);
-        $data['can_edit_literature_tags'] = $user->isAdmin();
+        $data['can_edit_literature_tags'] = $user->canManageContent();
     
         if ($request->verified) {
             $journal = Journal::where('journal_code', $data['journal_code'])->firstOrFail();
@@ -806,7 +798,7 @@ class LiteratureController extends Controller
                 ]);
     
                 $literature->orders()->sync($data['order_ids_array']);
-                if ($user->isAdmin()) {
+                if ($user->canManageContent()) {
                     $this->syncLiteratureTags($literature, $data['tag_ids']);
                 }
     

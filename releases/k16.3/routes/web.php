@@ -220,10 +220,31 @@ Route::group(['middleware' => ['web']], function () {
                     Route::get('/photos/admin/entries', [PhotoController::class, 'adminEntries'])->name('photos.admin.entries');
                     Route::post('/photos/{id}/approve', [PhotoController::class, 'approve'])->name('photos.approve');
                     Route::post('/photos/{id}/unapprove', [PhotoController::class, 'unapprove'])->name('photos.unapprove');
-                    Route::redirect('/admin/photos', '/photos/admin');
+                    Route::match(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+                        '/admin/photos', '\\'.\Illuminate\Routing\RedirectController::class)
+                        ->defaults('destination', '/photos/admin')->defaults('status', 302);
                 });
             }
 
+            // ------------------- マスタ利用 -------------------
+            Route::get('/master/order/show', [OrderController::class, 'showMaster'])->name('orderMaster');
+            Route::get('/master/order/show_enabled', [OrderController::class, 'showMasterHaveSpecies']);
+            Route::get('/master/family/show',[FamilyController::class,'showMaster'])->name('familyMaster');
+            Route::get('/master/species/show',[SpeciesController::class,'showMaster'])->name('speciesMaster');
+            Route::get('/master/municipality/show',[MunicipalityController::class,'showMaster'])->name('municipalityMaster');
+            if(config('kaikon.INVENTORY')==1){
+                Route::middleware('sectionAvailable:inventory')->group(function () {
+                    Route::get('/master/landmark/show', [LandmarkController::class, 'showMaster'])->name('landmarkMaster');
+                    Route::get('/master/landmarks', [LandmarkController::class, 'all']);
+                });
+            }
+            Route::get('/master/journal/show',[JournalController::class,'showMaster'])->name('journalMaster');
+
+        });
+
+
+        ////////////////////////////////////////// Administrator //////////////////////////////////////////
+        Route::middleware('canManageContent')->group(function () {
             Route::middleware('sectionAvailable:literatures')->group(function () {
                 Route::get('/admin/history/literatures', [HistoryController::class, 'literatures'])->name('admin.history.literatures');
                 Route::get('/admin/history/literatures/entries', [HistoryController::class, 'literaturesEntries'])->name('admin.history.literatures.entries');
@@ -268,27 +289,10 @@ Route::group(['middleware' => ['web']], function () {
             Route::middleware('sectionAvailable:specimens')->group(function () {
                 Route::get('/admin/statistics/specimens', [StatisticsController::class, 'specimens'])->name('admin.statistics.specimens');
             });
-            Route::redirect('/admin/statistics', '/admin/statistics/literatures');
+            Route::match(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+                '/admin/statistics', '\\'.\Illuminate\Routing\RedirectController::class)
+                ->defaults('destination', '/admin/statistics/literatures')->defaults('status', 302);
 
-            // ------------------- マスタ利用 -------------------
-            Route::get('/master/order/show', [OrderController::class, 'showMaster'])->name('orderMaster');
-            Route::get('/master/order/show_enabled', [OrderController::class, 'showMasterHaveSpecies']);
-            Route::get('/master/family/show',[FamilyController::class,'showMaster'])->name('familyMaster');
-            Route::get('/master/species/show',[SpeciesController::class,'showMaster'])->name('speciesMaster');
-            Route::get('/master/municipality/show',[MunicipalityController::class,'showMaster'])->name('municipalityMaster');
-            if(config('kaikon.INVENTORY')==1){
-                Route::middleware('sectionAvailable:inventory')->group(function () {
-                    Route::get('/master/landmark/show', [LandmarkController::class, 'showMaster'])->name('landmarkMaster');
-                    Route::get('/master/landmarks', [LandmarkController::class, 'all']);
-                });
-            }
-            Route::get('/master/journal/show',[JournalController::class,'showMaster'])->name('journalMaster');
-
-        });
-
-
-        ////////////////////////////////////////// Administrator //////////////////////////////////////////
-        Route::middleware('isAdministrator')->group(function () {
 
             if (config('kaikon.INVENTORY') == 1 && config('kaikon.PHOTOS') == 1) {
                 Route::middleware('sectionAvailable:inventory')->group(function () {
@@ -363,7 +367,10 @@ Route::group(['middleware' => ['web']], function () {
                 });
             }
         
-            // ------------------- 運営情報管理 -------------------
+        });
+
+        // ユーザーと権限の管理は Administrator 専用。
+        Route::middleware('isAdministrator')->group(function () {
                         
             Route::post('/admin/roles', [UserController::class, 'storeRole'])->name('admin.roles.store');
             Route::delete('/admin/roles/{role}', [UserController::class, 'deleteRole'])->name('admin.roles.delete');
@@ -379,7 +386,7 @@ Route::group(['middleware' => ['web']], function () {
 
         });
         
-        Route::middleware('isDeveloper')->group(function () {
+        Route::middleware('canManageContent')->group(function () {
             // ------------------- 運営情報管理 -------------------
         
             // 運営情報管理 
@@ -399,6 +406,8 @@ Route::group(['middleware' => ['web']], function () {
 
             // 設定値一覧
             Route::get('/admin/config', [ConfigController::class, 'index'])->name('admin.config');
+            Route::post('/admin/config/assets', [ConfigController::class, 'refreshAssets'])
+                ->middleware('throttle:3,1')->name('admin.config.assets');
 
             // メンテナンス管理（アップデートと分野別メンテナンス）
             Route::get('/admin/section-maintenance', [SectionMaintenanceController::class, 'index'])
@@ -406,10 +415,6 @@ Route::group(['middleware' => ['web']], function () {
             Route::post('/admin/section-maintenance', [SectionMaintenanceController::class, 'update'])
                 ->name('admin.section_maintenance.update');
         
-            if(config('kaikon.PHOTOS')==1){
-                // ------------------- 写真管理（承認・取下げ） -------------------
-                Route::redirect('/admin/photos', '/photos/admin');
-            }
             
         });
 

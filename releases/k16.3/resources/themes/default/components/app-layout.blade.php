@@ -10,11 +10,10 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   
-  <link rel="shortcut icon" href="{{ url('/themes/default/assets/favicon.ico') }}">
-  <link rel="stylesheet" href="{{ url('/themes/default/css/bootstrap.min.css')}}">
-  <link rel="stylesheet" href="{{ url('/themes/default/css/highlight.css')}}">
-  <link rel="stylesheet" href="{{ url('/themes/default/css/addstyle.css')}}">
-  <link rel="stylesheet" href="{{ url('/themes/default/css/bootstrap-icons.min.css')}}">
+  <link rel="shortcut icon" href="{{ \App\Support\Distribution::url('themes/default/assets/favicon.ico') }}">
+  <link rel="stylesheet" href="{{ \App\Support\Distribution::url('themes/default/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ \App\Support\Distribution::url('themes/default/css/highlight.css') }}">
+  <link rel="stylesheet" href="{{ \App\Support\Distribution::url('themes/default/css/addstyle.css') }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
   {{-- ADDITIONAL STYLES --}}
@@ -119,8 +118,8 @@
 {{ $modal ?? '' }}
 
   <!-- default script -->
-  <script src="{{ url('/js/bootstrap.bundle.min.js')}}"></script>
-  <script src="{{ url('/js/highlight.min.js')}}"></script>
+  <script src="{{ \App\Support\Distribution::url('js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ \App\Support\Distribution::url('js/highlight.min.js') }}"></script>
   <script>hljs.highlightAll();</script>
   <script>
     window.CONFIG = Object.freeze({

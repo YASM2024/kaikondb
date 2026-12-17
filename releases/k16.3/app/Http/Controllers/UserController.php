@@ -18,12 +18,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Redirect;
 
+use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Carbon\Carbon;
 
 use App\Models\User;
 use App\Models\Role;
-use App\Models\RoleUser;
 
 use App\Models\Profile;
 use App\Models\UserLoginLog;
@@ -39,7 +39,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class UserController extends Controller
 {
-    private const TAGGABLE_ROLE_CODES = ['010', '900'];
+    private const TAGGABLE_ROLE_CODES = ['010'];
 
     public function showOpenProfile($id)
     {
@@ -61,7 +61,7 @@ class UserController extends Controller
         return view('kaikon::pages.users', [
             'users' => User::with(['roles', 'tags', 'profile'])->orderBy('id')->get(),
             'roles' => Role::orderBy('code')->get(),
-            'assignableRoles' => Role::assignable()->orderBy('code')->get(),
+            'assignableRoles' => Role::where('code', '!=', '001')->orderBy('code')->get(),
             'tags' => Tag::orderBy('name')->get(),
             'usedRoleIds' => $request->query('tab') === 'roles'
                 ? DB::table('role_user')->distinct()->pluck('role_id')->flip() : collect(),
@@ -77,7 +77,7 @@ class UserController extends Controller
             'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
         ]);
 
-        User::create($validated);
+        User::registerMember($validated);
 
         return redirect()->route('admin.showUsers')
             ->with('notice', 'ユーザを追加しました。本人がログインすると認証メールが送信されます。');
@@ -157,7 +157,7 @@ class UserController extends Controller
         $user->description = $user->profile->description ?? '';
         $user->icon      = $user->profile->icon ?? $anonymous?->icon ?? 'anonymousIcon.svg';
 
-        $tmp = implode(",", collect($user->roles ?? [])->pluck('code')->toArray());
+        $tmp = implode(',', Role::normalizeRanks($user->roles->pluck('code')->all()));
         $tagIds = $user->tags->pluck('id')->implode(',');
 
         $user->email_verified = isset($user->email_verified_at);
@@ -244,10 +244,11 @@ class UserController extends Controller
         $roleCodes = null;
         if ($hasRoles) {
             $roleCodes = $this->parseRoleCodes($inputs['roles']);
-            $assignable = Role::assignable()->pluck('code')->all();
-            if ($user->isAdmin() || $roleCodes === null || array_diff($roleCodes, $assignable)) {
+            $assignable = Role::query()->pluck('code')->all();
+            if ($roleCodes === null || array_diff($roleCodes, $assignable)) {
                 return ['res' => 1, 'errors' => 'Invalid roles value'];
             }
+            $roleCodes = Role::normalizeRanks($roleCodes);
         }
 
         // is_active を先に解釈
@@ -281,10 +282,7 @@ class UserController extends Controller
                 $baseName = $profile->show_name ?? $user->name ?? 'user';
                 $imgFileName = now()->format('YmdHisu') . crc32($baseName) . '.png';
 
-                $imageManager = ImageManager::gd();
-                $img = $imageManager->read($photo);
-                $img->scaleDown(width: 200)
-                    ->save(storage_path('app/public/profile/' . $imgFileName));
+                $this->saveProfileIcon($photo, $imgFileName);
 
                 $profile->icon = $imgFileName;
             }
@@ -311,6 +309,9 @@ class UserController extends Controller
 
             // 権限
             if ($hasRoles) {
+                if (in_array('001', $roleCodes, true)) {
+                    Role::basic();
+                }
                 $roleIds = Role::whereIn('code', $roleCodes)
                     ->pluck('id')
                     ->unique()
@@ -515,6 +516,16 @@ class UserController extends Controller
         ]);
     }
 
+    private function saveProfileIcon(\Illuminate\Http\UploadedFile $photo, string $filename): void
+    {
+        $png = (new ImageManager(Driver::class))->decodeSplFileInfo($photo)
+            ->scaleDown(width: 200)
+            ->encodeUsingFileExtension('png');
+        if (! Storage::disk('public')->put('profile/'.$filename, (string) $png)) {
+            throw new \RuntimeException('プロフィール画像の保存に失敗しました。');
+        }
+    }
+
     public function updateProfile(Request $request){
         $inputs = $request->all();
         $rules = [
@@ -535,7 +546,11 @@ class UserController extends Controller
             $user_edit_flag = false;
             if (!$user) { return ['res' => 1, 'errors' => 'User not found']; }    
             // ユーザーのプロフィールを取得（関係モデルを仮定）
-            $profile = $user->profile ?? new Profile();
+            $profile = $user->profile ?? new Profile([
+                'show_name' => $user->name ?? '',
+                'description' => '',
+                'icon' => 'anonymousIcon.svg',
+            ]);
             $profile_edit_flag = false;
             if (isset($inputs['show_name'])) { 
                 $profile->show_name = $inputs['show_name'];
@@ -547,12 +562,8 @@ class UserController extends Controller
             }
             if (isset($inputs['icon']) && $request->file('icon')){
                 $photo = $request->file('icon');
-                $img_file_name = now()->format('YmdHisu').CRC32($user->show_name).'.png';
-                $path = $photo->storeAs('public/photos', $img_file_name);
-                $imageManager = ImageManager::gd();
-                $img = $imageManager->read($photo);
-                $img->scaleDown(width: 200)//アスペクト比を維持
-                    ->save(storage_path('app/public/profile/' . $img_file_name ) );
+                $img_file_name = now()->format('YmdHisu').crc32($user->show_name ?? $user->name ?? 'user').'.png';
+                $this->saveProfileIcon($photo, $img_file_name);
                 $profile->icon = $img_file_name;
                 $profile_edit_flag = true;
             }
@@ -572,7 +583,8 @@ class UserController extends Controller
 
         } catch (\Exception $e) {
             DB::rollback();
-            return['res' => 1, 'errors' => $e, 'e' => $error, 'user' => $user, 'profile' => $profile];
+            report($e);
+            return ['res' => 1, 'errors' => ['profile' => ['プロフィールを保存できませんでした。']]];
         }
     }
 
@@ -720,30 +732,4 @@ class UserController extends Controller
 
         return $this->destroyProfile($request);
     }
-
-    /**     * 権限エリア
-     * 
-     */
-
-    function assignRoleIfNotExists(User $user, string $roleName): void
-    {
-        $role = Role::where('name', $roleName)->first();
-
-        if (!$role) {
-            // ロールが存在しない場合はとりあえず何もしない cf. 例外を投げる
-            return;
-        }
-
-        $exists = RoleUser::where('user_id', $user->id)
-                        ->where('role_id', $role->id)
-                        ->exists();
-
-        if (!$exists) {
-            RoleUser::create([
-                'user_id' => $user->id,
-                'role_id' => $role->id,
-            ]);
-        }
-    }
-
 }

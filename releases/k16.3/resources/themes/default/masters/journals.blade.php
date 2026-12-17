@@ -1,7 +1,6 @@
 <x-kaikon::masters.page
     header="雑誌情報マスタ"
     script="/js/components/masters/journal.js"
-    :script-version="filemtime(public_path('js/components/masters/journal.js'))"
 >
     <x-slot:styles>
         <style>

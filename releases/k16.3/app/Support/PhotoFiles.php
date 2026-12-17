@@ -8,10 +8,27 @@ class PhotoFiles
 {
     public const DIRECTORY = 'photos';
 
+    public static function validUpload(\Illuminate\Http\UploadedFile $file): bool
+    {
+        $info = @getimagesize($file->getPathname());
+        if (! $info || max($info[0], $info[1]) > 8192 || $info[0] * $info[1] > 16_000_000) {
+            return false;
+        }
+
+        $extensions = match ($info[2]) {
+            IMAGETYPE_JPEG => ['jpg', 'jpeg'],
+            IMAGETYPE_PNG => ['png'],
+            IMAGETYPE_BMP => ['bmp'],
+            default => [],
+        };
+
+        return in_array(strtolower($file->getClientOriginalExtension()), $extensions, true);
+    }
+
     public static function basename(?string $name): string
     {
         $base = basename(str_replace('\\', '/', (string) $name));
-        if ($base === '' || ! preg_match('/^[A-Za-z0-9._-]+$/', $base)) {
+        if (in_array($base, ['', '.', '..'], true) || ! preg_match('/^[A-Za-z0-9._-]+$/', $base)) {
             return '';
         }
 
@@ -65,13 +82,6 @@ class PhotoFiles
         Storage::disk('local')->delete($relative);
     }
 
-    public static function privateDirectory(): string
-    {
-        Storage::disk('local')->makeDirectory(self::DIRECTORY);
-
-        return Storage::disk('local')->path(self::DIRECTORY);
-    }
-
     private static function move(string $relative, string $fromDisk, string $toDisk): void
     {
         $from = Storage::disk($fromDisk);
@@ -81,11 +91,9 @@ class PhotoFiles
 
         $to = Storage::disk($toDisk);
         $to->makeDirectory(self::DIRECTORY);
-        if ($to->exists($relative)) {
-            $to->delete($relative);
+        $contents = $from->get($relative);
+        if ($contents === null || ! $to->put($relative, $contents) || ! $from->delete($relative)) {
+            throw new \RuntimeException('写真の公開状態を変更できませんでした。');
         }
-
-        $to->put($relative, $from->get($relative));
-        $from->delete($relative);
     }
 }

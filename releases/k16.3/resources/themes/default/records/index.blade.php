@@ -69,7 +69,7 @@
               検索
             </button>
           </li>
-          @if (Auth::check() && Auth::user()->isModerator())
+          @if (Auth::check() && Auth::user()->canModerate())
           <li class="nav-item" role="presentation">
             <a class="nav-link px-3" id="tab-post" href="{{ route('record.create') }}">
               登録
@@ -317,7 +317,7 @@
                   @php
                     $speciesPhotoLinkIsAdministrator = false;
                     if (\Illuminate\Support\Facades\Auth::check()) {
-                        $speciesPhotoLinkIsAdministrator = \Illuminate\Support\Facades\Auth::user()->isAdmin();
+                        $speciesPhotoLinkIsAdministrator = \Illuminate\Support\Facades\Auth::user()->canManageContent();
                     }
                   @endphp
                   <div id="species_photos" class="mb-2" aria-label="種の写真"></div>
@@ -389,9 +389,9 @@
   @endslot
 
   @slot('scripts')
-    <script src="{{ asset('js/components/registration-tabs.js') }}"></script>
-  <script src ="{{url('/')}}/js/paginationMessage.js"></script>
-  <script src ="{{url('/')}}/js/components/records/pagination.js"></script>
+    <script src="{{ \App\Support\Distribution::url('js/components/registration-tabs.js') }}"></script>
+  <script src ="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
+  <script src ="{{ \App\Support\Distribution::url('js/components/records/pagination.js') }}"></script>
   <script>
     window.authenticated = {{ Auth::check() ? 'true' : 'false' }};
     window.isAdministrator = @json($speciesPhotoLinkIsAdministrator ?? false);
@@ -400,6 +400,6 @@
     window.homeUrl = @json(url('/'));
     window.waitImg = @json(url('/storage/img/wait.png'));
   </script>
-  <script type="module" src="{{url('/')}}/js/components/records/main.js"></script>
+  <script type="module" src="{{ \App\Support\Distribution::url('js/components/records/main.js') }}"></script>
   @endslot
 </x-kaikon::app-layout>

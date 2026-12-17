@@ -1,6 +1,6 @@
 <x-kaikon::app-layout>
     <x-slot:additionalStyles>
-        <link rel="stylesheet" href="{{ url('/themes/default/css/photos.css') }}">
+        <link rel="stylesheet" href="{{ \App\Support\Distribution::url('themes/default/css/photos.css') }}">
         {{ $styles ?? '' }}
     </x-slot:additionalStyles>
 
@@ -9,9 +9,9 @@
     {{ $slot }}
 
     <x-slot:scripts>
-        <script src="{{ url('/js/paginationMessage.js') }}"></script>
-        <script src="{{ url('/js/nextPageLoader.js') }}"></script>
+        <script src="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
+        <script src="{{ \App\Support\Distribution::url('js/nextPageLoader.js') }}"></script>
         @include('kaikon::photos.partials.config')
-        <script type="module" src="{{ url('/js/components/photos/init.js') }}"></script>
+        <script type="module" src="{{ \App\Support\Distribution::url('js/components/photos/init.js') }}"></script>
     </x-slot:scripts>
 </x-kaikon::app-layout>

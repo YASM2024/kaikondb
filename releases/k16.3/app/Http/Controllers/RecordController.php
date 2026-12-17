@@ -32,7 +32,7 @@ class RecordController extends Controller
         $user = Auth::user();
         $user->load(['roles', 'tags']);
 
-        if (!$user->isAdmin() && !$user->sharesTagsWithLiterature($literature)) {
+        if (!$user->canManageContent() && !$user->sharesTagsWithLiterature($literature)) {
             abort(403, 'Unauthorized action.');
         }
     }
@@ -406,7 +406,7 @@ class RecordController extends Controller
         if (!Auth::check()){
                 abort(403, 'Unauthorized action.');
             }
-        if (Auth::user()->isAdmin()){
+        if (Auth::user()->canManageContent()){
             $records = Record::all();
         }
         elseif (Auth::user()->isModerator()){

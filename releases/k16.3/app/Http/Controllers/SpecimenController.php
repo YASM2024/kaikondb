@@ -84,7 +84,7 @@ class SpecimenController extends Controller
         $perPage = (int) $request->query('per_page', 12);
         $perPage = max(1, min($perPage, 50)); // 念のため上限。後ほど修正するかも…
 
-        $p = DateTextOrder::descending($query, 'specimens.collection_date_text', 'specimens.id')
+        $p = DateTextOrder::descending($query)
             ->paginate($perPage)->withQueryString();
 
         // PhotoController と同じ感じで「余計なURL系キー」を落として返すか検討
@@ -119,7 +119,7 @@ class SpecimenController extends Controller
             return false;
         }
 
-        return $user->isAdmin() || $user->isModerator();
+        return $user->canModerate();
     }
 
     /**

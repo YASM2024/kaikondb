@@ -29,6 +29,39 @@ const fs = require('node:fs');
             });
             await page.goto(origin + '/admin/users?tab=' + tab);
             if (tab === 'users') {
+                const editor = page.locator('#userModal');
+                const self = await page.locator('#admin-users-app').getAttribute('data-self');
+                await page.route('**/admin/users/*', route => {
+                    const id = route.request().url().split('/').pop();
+                    return route.fulfill({ json: {
+                        id, admin: true, email_verified: true, is_active: true,
+                        roles: '999', tags: '', name: 'Test', show_name: 'Test', description: '',
+                    } });
+                });
+                await page.locator('[data-user-id="' + self + '"]').click();
+                await editor.waitFor();
+                assert.ok(await editor.locator('#role-999').isDisabled());
+                assert.ok(await editor.locator('#role-010').isDisabled());
+                await editor.locator('.btn-close').click();
+                await editor.waitFor({ state: 'hidden' });
+                await page.locator('[data-user-id]:not([data-user-id="' + self + '"])').first().click();
+                await editor.waitFor();
+                const admin = editor.locator('#role-999');
+                const moderator = editor.locator('#role-010');
+                assert.ok(await admin.isChecked());
+                await moderator.check();
+                assert.ok(!(await admin.isChecked()));
+                await admin.check();
+                assert.ok(!(await moderator.isChecked()));
+                const developer = editor.locator('#role-900');
+                await developer.check();
+                assert.ok(!(await admin.isChecked()));
+                await admin.check();
+                assert.ok(!(await developer.isChecked()));
+                await admin.uncheck();
+                assert.equal(await editor.locator('[name="roles[]"]:checked').count(), 0);
+                await editor.locator('.btn-close').click();
+                await editor.waitFor({ state: 'hidden' });
                 const patterns = await page.locator('#userModal').evaluate(modal => {
                     const roles = modal.querySelector('#rolesRow');
                     const tags = modal.querySelector('#tagsRow');
@@ -50,7 +83,7 @@ const fs = require('node:fs');
             if (tab === 'invalid') {
                 await modal.locator('.invalid-feedback').waitFor();
                 assert.equal(await modal.locator('[name=name]').inputValue(), '地域');
-                assert.ok(await page.locator('#managementRows button.btn-outline-danger').isDisabled());
+                assert.ok(await page.locator('#managementRows').getByRole('button', { name: '削除', exact: true }).isDisabled());
                 continue;
             }
             for (const width of [1280, 390]) {

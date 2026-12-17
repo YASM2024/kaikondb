@@ -1,4 +1,4 @@
-import { initAdminUsersPage } from './app.js?v=20261215';
+import { initAdminUsersPage } from './app.js';
 
 const root = document.getElementById('admin-users-app');
 const tagButton = root?.querySelector('[data-tag-url]');

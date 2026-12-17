@@ -1,7 +1,6 @@
 <x-kaikon::masters.page
     header="分類マスタ - Orderマスタ"
     script="/js/components/masters/taxon.js"
-    :script-version="filemtime(public_path('js/components/masters/taxon.js'))"
 >
     <div class="container py-4">
         <x-kaikon::masters.toolbar

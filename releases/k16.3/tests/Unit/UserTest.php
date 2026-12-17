@@ -56,6 +56,7 @@ test('tag use and literature access depend on the role and shared tags', functio
     'moderator with different tags' => ['Moderator', [2], [1], true, true, false],
     'moderator without tags' => ['Moderator', [], [2], true, false, false],
     'untagged literature' => ['Moderator', [2], [], true, true, false],
-    'developer with a shared tag' => ['Developer', [2], [2], true, true, false],
+    'developer with a shared tag' => ['Developer', [2], [2], false, false, true],
+    'developer without tags' => ['Developer', [], [2], false, false, true],
     'ordinary user with a shared tag' => ['User', [2], [2], false, false, false],
 ]);

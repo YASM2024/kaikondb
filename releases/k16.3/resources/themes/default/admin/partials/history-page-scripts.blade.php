@@ -1,5 +1,5 @@
-<script src="{{ url('/js/paginationMessage.js') }}"></script>
-<script src="{{ url('/js/nextPageLoader.js') }}"></script>
+<script src="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
+<script src="{{ \App\Support\Distribution::url('js/nextPageLoader.js') }}"></script>
 <script>
     window.adminHistory = {
         type: @json($type),
@@ -13,4 +13,4 @@
         },
     };
 </script>
-<script src="{{ url('/js/components/admin/history.js') }}"></script>
+<script src="{{ \App\Support\Distribution::url('js/components/admin/history.js') }}"></script>

@@ -4,7 +4,7 @@
 
 初回は `kaikondb/` 直下の `current` に、最初に使う版のディレクトリ名を1行で指定します。`kaikon:update` は現在の版を読み取ってから新版を探すため、初回の設定には使えません。
 
-1. PHP 8.4.1 以上、Composer、Node.js、npm を用意し、管理側と初期版（例 `releases/k16.3/`）を配置します。Web の公開ルートは `share/public/` にします。
+1. PHP 8.5系推奨（下限8.4.1）、Composer、Node.js、npm を用意し、管理側と初期版（例 `releases/k16.3/`）を配置します。Web の公開ルートは `share/public/` にします。
 2. `kaikondb/` 直下で次を実行します。`current` が既にある場合は内容を確認し、既存環境の更新には下の「アップデート方法」を使います。
 
 以下の Windows 用コマンドはコマンドプロンプトで実行します。既存の `current` は上書きしません。
@@ -33,6 +33,44 @@ cat current
 `php artisan list kaikon` は共通管理コマンドを表示します。k16.3 のアプリ固有コマンドは `php artisan list kaikon-app`、両方を含む全一覧は `php artisan list` で確認できます。稼働版の起動に失敗する場合は `php management/artisan list kaikon` で管理側だけを確認できます。管理操作は通常どおりルートから実行できます。稼働版を検査できない場合の切り戻しでは、管理側の共有設定で DB と APP_KEY を照合し、旧版の起動検査を行います。稼働版名が不正な場合は先に current の内容を確認してください。
 
 テストは管理側が `cd management` 後の `php artisan test`、稼働版はルートの `php artisan test` です。両方ともテスト用 SQLite を使用します。
+
+## 依存関係の定期監査
+
+公開前、依存関係の変更後、毎月の初回点検時に、ルートから次の手順で管理側の `composer.lock` を確認します。公開レジストリへの照会が許可され、非公開依存を含まない環境で実行してください。
+
+```sh
+cd management
+composer audit --locked --no-dev --no-plugins --no-scripts
+composer audit --locked --no-plugins --no-scripts
+```
+
+1回目は本番依存、2回目は開発依存を含む全体です。終了コード、勧告ID、影響範囲、修正版、担当者と期限を対象タスクに記録します。通信失敗は未評価とし、重大・高の未解消分は公開前に対処するか承認者に保留理由を報告します。自動更新は行いません。ルートに戻り、[対象版のComposer・npm監査](../releases/k16.3/README.md#依存関係の定期監査)も実施してください。対象版が変わった場合はその版の手順を使います。
+
+## PHP 8.5系での依存更新と復旧
+
+PHP 8.5.13 と Laravel 13.48.0 で検証しました。8.4.23 でも両方のロックの拡張・バージョン要件を満たします。8.4 を継続する場合は配布先と同じ環境で回帰試験を行ってください。
+
+1. レンタルサーバーの管理画面で Web 用 PHP を確認し、SSH、cron、キューワーカーの各実行環境でも PHP の絶対パスと `php -v`、`php --ini`、`php -m` を確認します。Web と CLI は設定が異なる場合があります。アプリ README の拡張一覧、GD の PNG・JPEG 対応、利用 DB の PDO ドライバー、管理側での子プロセス起動可否を確認します。必要な環境が揃わない場合は更新を保留します。
+2. 現行の PHP 設定と実行パス、current、管理側とアプリのコード・依存一式を退避します。旧版を別名で残し、新版の作業ディレクトリで以下の検証を行います。共有設定と保存データは引き継ぎます。
+3. 切替時はメンテナンスに入り、cron とワーカーを停止します。Web・CLI の PHP と管理側を更新し、対象版を切り替えます。PHP-FPM またはホスティング側の PHP を再起動し、キャッシュを再生成してから Web と CLI の動作を確認し、ワーカーと cron を再開します。
+4. 異常時は処理を停止し、current と管理側一式、旧 PHP の設定・実行パスをセットで戻します。旧版のロックと vendor を照合し、PHP を再起動してログイン、写真、管理コマンドを確認後、旧 PHP でワーカーと cron を再開します。版の切り戻しだけでは管理側と PHP は戻りません。
+
+管理側と対象版は別々の `vendor` を使います。配布前に両方の旧版のコード、`composer.json`、`composer.lock`、依存一式を組として保管します。管理側は稼働版の切替では戻らないため、管理側の退避先も記録してください。
+
+以下はルートから始める手順です。更新済みの管理側を別の作業場所で組み立て、配布先と同じPHP・拡張で検証します。配布時はロックからインストールし、依存の再解決は行いません。
+
+```sh
+cd management
+composer validate
+composer install --prefer-dist --no-interaction
+composer check-platform-reqs
+composer audit --locked
+composer audit --locked --no-dev
+```
+
+合成データのテスト環境で同じ場所から `php artisan test` を実行します。開発依存を省く配布では別の空の作業場所で `composer install --no-dev --prefer-dist --no-interaction` と `composer check-platform-reqs --no-dev` を実行します。[アプリ側の手順](../releases/k16.3/README.md#php-85系での依存更新と復旧)も完了してから、管理コマンドの実行や予約処理を止めて配布します。
+
+不具合時は管理操作を停止したまま、旧管理コードと対応する依存一式を復元します。再構築する場合は旧ロックから上記と同じ条件でインストールします。ルートで `php artisan kaikon:version` と `php artisan list kaikon-app` を確認し、対象版と管理側の両方が正常になってから運用を再開します。復旧後は旧版の勧告を再評価してください。
 
 ## アップデート方法
 

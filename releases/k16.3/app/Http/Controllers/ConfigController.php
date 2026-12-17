@@ -7,6 +7,15 @@ use Illuminate\View\View;
 
 class ConfigController extends Controller
 {
+    public function refreshAssets(\Illuminate\Http\Request $request, \App\Support\Distribution $distribution)
+    {
+        $data = $request->validate(['revision' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'], 'confirm' => 'accepted']);
+        $success = $distribution->refresh($data['revision'], $request->user()->id);
+
+        return redirect()->route('admin.config')->with('assetResult', $success
+            ? '配布URLを更新しました。' : '更新できませんでした。配布状態と直近の結果を確認してください。');
+    }
+
     public function index(): View
     {
         $raw = config('kaikon', []);
@@ -54,7 +63,8 @@ class ConfigController extends Controller
             ],
         ];
 
-        return view('kaikon::admin.config', compact('sectionGroups'));
+        $distribution = app(\App\Support\Distribution::class)->status();
+        return view('kaikon::admin.config', compact('sectionGroups', 'distribution'));
     }
 
     private function formatLocale($value): string

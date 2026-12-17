@@ -5,7 +5,7 @@
 
     <x-slot:scripts>
         @include('kaikon::expanded.partials.config')
-        <script type="module" src="{{ url('/js/components/expanded/form.js') }}"></script>
+        <script type="module" src="{{ \App\Support\Distribution::url('js/components/expanded/form.js') }}"></script>
     </x-slot:scripts>
 
 </x-kaikon::expanded.form-page>

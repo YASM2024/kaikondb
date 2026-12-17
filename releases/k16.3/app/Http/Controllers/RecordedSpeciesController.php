@@ -309,7 +309,7 @@ class RecordedSpeciesController extends Controller
             return false;
         }
 
-        return Auth::user()->isAdmin();
+        return Auth::user()->canManageContent();
     }
 
     /**

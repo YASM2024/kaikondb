@@ -24,12 +24,9 @@ class KaikonAppProbe extends Command
             throw new RuntimeException('共有フォルダの権限を確認してください。');
         }
         if (! is_file(public_path('hot'))) {
-            $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true, flags: JSON_THROW_ON_ERROR);
-            foreach (['resources/css/app.css', 'resources/js/app.js'] as $entry) {
-                $file = $manifest[$entry]['file'] ?? null;
-                if (! $file || ! is_file(public_path('build/'.$file))) {
-                    throw new RuntimeException("公開ファイルがありません。$entry");
-                }
+            $distribution = app(\App\Support\Distribution::class)->status();
+            if (isset($distribution['error'])) {
+                throw new RuntimeException($distribution['error']);
             }
         }
         foreach (['queue:restart', 'config:cache', 'migrate'] as $command) {

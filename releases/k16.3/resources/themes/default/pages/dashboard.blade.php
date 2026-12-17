@@ -17,15 +17,17 @@
                 </div>
                 @else
                 <!-- ロール設定済 -->
-                @if (isset($roles) && is_array($roles) && (in_array('Administrator', $roles) || in_array('Moderator', $roles)))
+                @if (auth()->user()->canModerate())
                 @if(config('kaikon.LITERATURES')==1)
                 <div class="col-sm-6 col-md-4">
                     <h5 class="my-1 px-0 ps-3 py-3 me-3 bg-secondary text-light">文献データ管理</h5>
                     <ul class="icon-list ps-3">
                         <li class="text-muted d-flex align-items-start mb-1"><a href="{{route('literature.create')}}">データ追加</a></li>
                         <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.literatures.io') }}">データ一括管理</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.literatures') }}">履歴</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.literatures') }}">統計</a></li>
+                        @if (auth()->user()->canManageContent())
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.literatures') }}">履歴</a></li>
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.literatures') }}">統計</a></li>
+                        @endif
                     </ul>
                 </div>
                 @endif
@@ -36,8 +38,10 @@
                     <ul class="icon-list ps-3">
                         <li class="d-flex align-items-start mb-1"><a href="{{ route('specimen.create') }}">データ追加</a></li>
                         <li class="d-flex align-items-start mb-1"><a href="">データ一括管理</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.specimens') }}">履歴</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.specimens') }}">統計</a></li>
+                        @if (auth()->user()->canManageContent())
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.specimens') }}">履歴</a></li>
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.specimens') }}">統計</a></li>
+                        @endif
                     </ul>
                 </div>
                 @endif
@@ -48,8 +52,10 @@
                     <ul class="icon-list ps-3">
                         <li class="text-muted d-flex align-items-start mb-1"><a href="{{route('record.create')}}">データ追加</a></li>
                         <li class="d-flex align-items-start mb-1"><a href="">データ一括管理</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.records') }}">履歴</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.records') }}">統計</a></li>
+                        @if (auth()->user()->canManageContent())
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.records') }}">履歴</a></li>
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.records') }}">統計</a></li>
+                        @endif
                     </ul>
                 </div>
                 @endif
@@ -59,17 +65,19 @@
                 <div class="col-sm-6 col-md-4">
                     <h5 class="my-1 px-0 ps-3 py-3 me-3 bg-secondary text-light">昆虫写真管理</h5>
                     <ul class="icon-list ps-3">
-                        @if (isset($roles) && is_array($roles) && (in_array('Administrator', $roles) || in_array('Moderator', $roles)))
+                        @if (auth()->user()->canModerate())
                         <li class="d-flex align-items-start mb-1"><a href="{{ route('photos.admin') }}">投稿承認・取下げ</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.photos') }}">履歴</a></li>
-                        <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.photos') }}">統計</a></li>
+                        @if (auth()->user()->canManageContent())
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.history.photos') }}">履歴</a></li>
+                            <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.statistics.photos') }}">統計</a></li>
+                        @endif
                         @endif
                         <li class="d-flex align-items-start mb-1"><a href="./photos/download">メタデータダウンロード</a></li>
                     </ul>
                 </div>
                 @endif
 
-                @if (isset($roles) && is_array($roles) && ( in_array('Administrator', $roles) || in_array('Developer', $roles)  ))
+                @if (auth()->user()->canManageContent())
                 <!-- ゆくゆくは moderator に開放する予定 -->
                 <div class="col-sm-6 col-md-4">
                     <h5 class="my-1 px-0 ps-3 py-3 me-3 bg-secondary text-light">マスタ管理</h5>
@@ -84,12 +92,14 @@
                 </div>
                 @endif
 
-                @if (isset($roles) && is_array($roles) && ( in_array('Administrator', $roles) || in_array('Developer', $roles) ))
+                @if (auth()->user()->canManageContent())
                 <div class="col-sm-6 col-md-4">
                     <h5 class="my-1 px-0 ps-3 py-3 me-3 bg-secondary text-light">システム管理</h5>
                     <ul class="icon-list ps-3">
                         <li class="d-flex align-items-start mb-1"><a href="{{route('expanded_page.index')}}">拡張ページ管理</a></li>
+                        @if (auth()->user()->isAdmin())
                         <li class="d-flex align-items-start mb-1"><a href="{{route('admin.showUsers')}}">ユーザ・ロール・タグ管理</a></li>
+                        @endif
                         <li class="d-flex align-items-start mb-1"><a href="{{ route('admin.section_maintenance') }}">メンテナンス管理</a></li>
                         <li class="d-flex align-items-start mb-1"><a href="{{route('admin.config')}}">設定値一覧</a></li>
                     </ul>

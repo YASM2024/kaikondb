@@ -23,6 +23,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'isUser' => \App\Http\Middleware\EnsureUserIsTheUser::class,
             'isModerator' => \App\Http\Middleware\EnsureUserIsModerator::class,
             'isDeveloper' => \App\Http\Middleware\EnsureUserIsDeveloper::class,
+            'canManageContent' => \App\Http\Middleware\EnsureCanManageContent::class,
             'isAdministrator' => \App\Http\Middleware\EnsureUserIsAdministrator::class,
             'sectionAvailable' => \App\Http\Middleware\EnsureSectionAvailable::class,
         ]);

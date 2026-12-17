@@ -235,3 +235,89 @@ function workflowPhotoPayload(): array
     ];
 }
 
+
+test('upload protection rejects invalid photos before writing either size', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    Mail::fake();
+    $this->actingAs(IsolatedDatabase::userWithRole('User', '001'));
+    $factory = UploadedFile::fake();
+    $png = $factory->image('test.png', 10, 10)->get();
+    foreach ([
+        $factory->createWithContent('wrong.jpg', $png),
+        $factory->createWithContent('broken.png', substr($png, 0, 32)),
+        $factory->image('large.png')->size(2049),
+        $factory->image('wide.png', 8193, 1),
+    ] as $file) {
+        $this->post('/photos/create', [
+            'name' => 'Test', 'terms_agreed' => '1', 'verified' => '1',
+            'photographer' => 'Test', 'image_file' => $file,
+        ])->assertStatus(422)->assertJsonValidationErrors('image_file');
+    }
+    $this->assertDatabaseCount('photos', 0);
+    expect(Storage::disk('local')->allFiles())->toBeEmpty();
+    expect(Storage::disk('public')->allFiles())->toBeEmpty();
+});
+
+test('upload protection serves both photo sizes only to authorized viewers', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    Mail::fake();
+    $owner = IsolatedDatabase::userWithRole('User', '001');
+    $other = \App\Models\User::factory()->create();
+    foreach (['jpg', 'png', 'bmp'] as $extension) {
+        $payload = workflowPhotoPayload() + ['terms_agreed' => '1'];
+        $payload['image_file'] = UploadedFile::fake()->image('sample.'.$extension, 8192, 40)->size(2048);
+        $this->actingAs($owner)->post('/photos/create', $payload)->assertOk();
+        $photo = Photo::latest('id')->firstOrFail();
+        foreach ([$photo->url => 800, $photo->thumbnail_url => 200] as $name => $width) {
+            $path = 'photos/'.$name;
+            Storage::disk('public')->assertMissing($path);
+            $bytes = Storage::disk('local')->get($path);
+            $info = getimagesizefromstring($bytes);
+            expect($info[0])->toBe($width)->and($info[2])->toBe(IMAGETYPE_PNG);
+            $url = route('photos.media', ['filename' => $name]);
+            $this->actingAs($owner)->get($url)->assertOk()->assertStreamedContent($bytes);
+            $this->actingAs($other)->get($url)->assertNotFound();
+            Auth::forgetGuards();
+            $this->get($url)->assertNotFound();
+        }
+    }
+});
+
+test('profile uploads produce a 200 pixel PNG', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    $owner = IsolatedDatabase::userWithRole('User', '001');
+    $this->actingAs($owner)->post('/mypage/profile', [
+        'icon' => UploadedFile::fake()->image('portrait.jpg', 400, 300),
+        'show_name' => 'Profile',
+    ])->assertOk()->assertJsonPath('res', 0);
+    $path = 'profile/'.$owner->fresh()->profile->icon;
+    $info = getimagesizefromstring(Storage::disk('public')->get($path));
+    expect(array_slice($info, 0, 3))->toBe([200, 150, IMAGETYPE_PNG]);
+});
+
+test('approved thumbnail appears in both home mosaics', function () {
+    Storage::fake('local');
+    $disk = Storage::fake('public');
+    Mail::fake();
+    $owner = IsolatedDatabase::userWithRole('User', '001');
+    $this->actingAs($owner)->post('/photos/create', workflowPhotoPayload() + ['terms_agreed' => '1'])->assertOk();
+    $photo = Photo::query()->sole();
+    $photo->update(['approved_at' => now(), 'user_id' => \App\Support\HomePhotoMosaic::BACKGROUND_USER_ID]);
+    $path = 'photos/'.$photo->thumbnail_url;
+    $disk->put($path, Storage::disk('local')->get($path));
+    config(['queue.connections.mosaic_test' => [
+        'driver' => 'database', 'connection' => 'sqlite', 'table' => 'jobs', 'queue' => 'mosaic',
+    ]]);
+    \App\Jobs\BuildHomePhotoMosaic::dispatch()->onConnection('mosaic_test');
+    $this->assertDatabaseCount('jobs', 1);
+    app('queue.worker')->runNextJob('mosaic_test', 'mosaic', new \Illuminate\Queue\WorkerOptions(sleep: 0));
+    $this->assertDatabaseCount('jobs', 0);
+    foreach ([\App\Support\HomePhotoMosaic::DESKTOP_FILENAME => 2000, \App\Support\HomePhotoMosaic::MOBILE_FILENAME => 400] as $file => $width) {
+        $bytes = $disk->get('photos/'.$file);
+        expect(array_slice(getimagesizefromstring($bytes), 0, 3))->toBe([$width, 560, IMAGETYPE_JPEG]);
+        expect(imagecolorat(imagecreatefromstring($bytes), 10, 430))->toBeLessThan(0x808080);
+    }
+});

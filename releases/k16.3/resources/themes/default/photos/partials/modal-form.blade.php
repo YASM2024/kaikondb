@@ -15,14 +15,14 @@
                 <div class="w-100 image-container">
                     @if ($isRegister)
                         <label>
-                            <input type="file" accept="image/*" class="d-none" id="new_image_file">
+                            <input type="file" accept=".jpg,.jpeg,.png,.bmp" class="d-none" id="new_image_file">
                             <img id="preview" class="custom-carousel w-100" src="{{ $waitImage }}">
                             <div class="image-overlay">
                                 <div class="image-overlay-content w-75">
                                     <div class="h5">画像アップロード</div>
                                     <i class="bi bi-cloud-upload ms-1" aria-hidden="true" style="font-size: 2em; line-height: 1;"></i>
                                     <div class="mt-3 small">アップロード可能サイズ：最大2MB<br>
-                                    フォーマット：jpg、png、bmp</div>
+                                    フォーマット：jpg、jpeg、png、bmp<br>各辺8192px以下、1600万画素以下</div>
                                 </div>
                             </div>
                         </label>

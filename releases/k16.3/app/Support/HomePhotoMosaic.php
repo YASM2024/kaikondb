@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use App\Models\Photo;
 
@@ -95,8 +96,8 @@ class HomePhotoMosaic
 
         $width = $columns * self::TILE_WIDTH;
         $height = $rows * self::TILE_HEIGHT;
-        $manager = ImageManager::gd();
-        $canvas = $manager->create($width, $height)->fill('#ffffff');
+        $manager = new ImageManager(Driver::class);
+        $canvas = $manager->createImage($width, $height)->fill('#ffffff');
         $placed = 0;
 
         foreach ($photos as $index => $photo) {
@@ -119,9 +120,9 @@ class HomePhotoMosaic
             $x = $column * self::TILE_WIDTH;
             $y = ($rows - 1 - $rowFromBottom) * self::TILE_HEIGHT;
 
-            $thumb = $manager->read($disk->path($thumbRelative));
+            $thumb = $manager->decodePath($disk->path($thumbRelative));
             $thumb->scaleDown(width: self::TILE_WIDTH, height: self::TILE_HEIGHT);
-            $canvas->place($thumb, 'top-left', $x, $y);
+            $canvas->insert($thumb, $x, $y);
             $placed++;
         }
 
@@ -131,7 +132,7 @@ class HomePhotoMosaic
             return;
         }
 
-        $canvas->toJpeg(80)->save($disk->path($relative));
+        $canvas->encodeUsingFileExtension('jpg', quality: 80)->save($disk->path($relative));
     }
 
     private function versionedUrl(string $filename): ?string

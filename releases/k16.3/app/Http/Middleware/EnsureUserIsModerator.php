@@ -23,7 +23,7 @@ class EnsureUserIsModerator
         }
 
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->isModerator()) {
+        if (! $user->canModerate()) {
             abort(403, 'Unauthorized');
         }
 

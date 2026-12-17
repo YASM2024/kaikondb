@@ -1,7 +1,6 @@
 <x-kaikon::masters.page
     header="登録地点マスタ"
     script="/js/components/masters/landmark.js"
-    :script-version="filemtime(public_path('js/components/masters/landmark.js'))"
 >
     <div class="container py-4">
         <x-kaikon::masters.toolbar

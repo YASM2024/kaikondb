@@ -110,6 +110,7 @@ test('a moderator cannot write records for a literature outside their tags', fun
         'verified' => 0,
     ];
 
+    $before = $literature->fresh()->getAttributes();
     $this->actingAs($moderator)
         ->post('/records/create', $payload)
         ->assertForbidden();
@@ -120,6 +121,9 @@ test('a moderator cannot write records for a literature outside their tags', fun
             'on' => true,
         ])
         ->assertForbidden();
+
+    $this->assertDatabaseCount('records', 0);
+    expect($literature->fresh()->getAttributes())->toBe($before);
 
     expect(
         $this->actingAs($admin)->post('/records/create', $payload)->status()
