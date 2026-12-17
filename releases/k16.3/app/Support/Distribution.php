@@ -31,7 +31,20 @@ final class Distribution
             if (isset($build['error']) && ! str_starts_with($key, 'resources/')) {
                 return url($key);
             }
-            throw new RuntimeException('配布一覧に対象ファイルがありません。');
+            // リリース別の配布一覧がない旧環境では、認証画面の Vite ビルドを使う。
+            if (in_array($key, ['resources/css/app.css', 'resources/js/app.js'], true)
+                && ! is_file($instance->root.'/distribution.json')
+                && ! is_file($instance->root.'/previous.json')) {
+                $legacy = dirname($instance->root);
+                if (is_file($legacy.'/manifest.json')) {
+                    $file = $instance->read($legacy.'/manifest.json')[$key]['file'] ?? '';
+                    if (preg_match('~^assets/[A-Za-z0-9_.-]+\.(css|js)$~D', $file)
+                        && is_file($legacy.'/'.$file) && ! is_link($legacy.'/'.$file)) {
+                        return url('build/'.$file);
+                    }
+                }
+            }
+            throw new RuntimeException("配布一覧に対象ファイルがありません。対象 {$key}。リリースディレクトリで npm run build を実行してください。");
         }
 
         return url($instance->prefix.'/'.$build['folder'].$build['entries'][$key]);

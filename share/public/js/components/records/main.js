@@ -111,7 +111,7 @@ async function searchPage(query, page = 1) {
   status.textContent = '検索中…';
   try {
     const params = new URLSearchParams({ ...query, page });
-    const response = await fetch('./species/search?' + params, { signal: request.signal });
+    const response = await fetch(window.homeUrl + '/species/search?' + params, { signal: request.signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const json = await response.json();
     if (request.signal.aborted) return;

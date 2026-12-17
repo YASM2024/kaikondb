@@ -106,6 +106,21 @@ test('a mismatched Vite manifest blocks rotation without replacing the verified 
     expect(Distribution::url('js/a.js'))->toBe($before);
 });
 
+test('login uses the legacy Vite build before the first release build', function () {
+    File::delete($this->dir.'/distribution.json');
+    $legacy = dirname($this->dir);
+    File::makeDirectory($legacy.'/assets');
+    foreach (['css', 'js'] as $ext) {
+        $manifest["resources/$ext/app.$ext"] = ['file' => "assets/app-test.$ext"];
+        File::put($legacy."/assets/app-test.$ext", 'test');
+    }
+    File::put($legacy.'/manifest.json', json_encode($manifest));
+    app()->instance(Distribution::class, new Distribution($this->temp, $this->temp));
+    $this->get('/login')->assertOk()
+        ->assertSee('/build/assets/app-test.css', false)
+        ->assertSee('/build/assets/app-test.js', false);
+});
+
 if (getenv('KAIKON_ASSET_STAGE')) {
     test('render real templates before and after rotating an isolated Vite build', function () {
         $stage = realpath(getenv('KAIKON_ASSET_STAGE'));

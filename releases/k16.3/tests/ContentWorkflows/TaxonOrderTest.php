@@ -97,6 +97,12 @@ test('taxon API results, selectors and CSV downloads follow code order', functio
     foreach (['/species', '/literatures'] as $url) {
         $response = $this->get($url)->assertOk();
         expect($response->viewData('orders')->pluck('order_id')->all())->toBe([$order, $otherOrder]);
+        foreach (['searchPostTabs', 'form', 'keyword'] as $id) {
+            expect(substr_count($response->getContent(), 'id="'.$id.'"'))->toBe(1);
+        }
+        if ($url === '/literatures') {
+            $response->assertSeeInOrder(['id="keyword"', 'name="order_id"', 'name="journal_code"'], false);
+        }
         if ($url === '/species') {
             $response->assertSeeInOrder([
                 'id="searchPostTabs"', 'id="keyword"', 'id="order-list"',

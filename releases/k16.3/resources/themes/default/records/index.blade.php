@@ -77,63 +77,11 @@
             <label class="form-label small fw-semibold" for="keyword">キーワード</label>
             <input id="keyword" name="keyword" type="text" class="form-control" placeholder="和名・学名の一部を入力（例：アゲハ、Papilio）">
           </div>
-        </noscript>
-        <p>文献にて正式に記録された昆虫を分類に基づき整理し、検索できるようにしています。</p>
-        <a href="{{ url('/summary') }}"><p>目・科の種数一覧</p></a>
-
-    <div class="mb-3">
-      <!-- Tabs -->
-      <div class="card-header p-0">
-        <ul class="nav nav-tabs" id="searchPostTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active px-3" id="tab-search"
-                    data-bs-toggle="tab" data-bs-target="#pane-search"
-                    type="button" role="tab" aria-controls="pane-search" aria-selected="true">
-              検索
-            </button>
-          </li>
-          @if (Auth::check() && Auth::user()->canModerate())
-          <li class="nav-item" role="presentation">
-            <a class="nav-link px-3" id="tab-post" href="{{ route('record.create') }}">
-              登録
-            </a>
-          </li>
-          @endif
-          @if (config('kaikon.SupportFormUrl'))
-          <li class="nav-item" role="presentation">
-            <a class="nav-link px-3" href="{{ config('kaikon.SupportFormUrl') }}" target="_blank" rel="noopener">
-              情報提供 <i class="bi bi-box-arrow-up-right small"></i>
-            </a>
-          </li>
-          @endif
-        </ul>
-      </div>
-
-      <div class="">
-        <div class="tab-content" id="searchPostTabsContent">
-
-          <div class="tab-pane fade show active" id="pane-search" role="tabpanel" aria-labelledby="tab-search">
-              <form id="form" name="search" class="bg-white p-3 mb-3 border-bottom" method="get" action="" target="result">
-                <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-6">
-                        <label class="form-label mb-1" for="keyword">キーワード</label>
-                        <input id="keyword" name="keyword" type="text" class="form-control" placeholder="キーワード"></input>
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label mb-1" for="literature">文献</label>
-                        <input id="literature" name="literature" type="text" class="form-control" placeholder="文献ID" disabled></input>
-                    </div>
-
-                    <div class="col-12 col-md-3 d-flex gap-2">
-                        <button id="searchBtn" class="btn btn-secondary w-100" type="button">{{ __('kaikon::messages.LiteratureSearch') }}</button>
-                        <a id="cancelBtn" class="btn btn-outline-secondary w-100" href="" type="reset">{{ __('kaikon::messages.LiteratureReset') }}</a>
-                    </div>
-                </div>
-              </form>
-          </div>
-
-        </div>
+          <button id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" type="reset">クリア</button>
+          <button id="searchBtn" class="btn btn-primary px-4" type="submit">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>検索
+          </button>
+        </form>
       </div>
     </div>
 
@@ -414,7 +362,7 @@
   @slot('scripts')
     <script src="{{ \App\Support\Distribution::url('js/components/registration-tabs.js') }}"></script>
   <script src ="{{ \App\Support\Distribution::url('js/paginationMessage.js') }}"></script>
-  <script src ="{{ \App\Support\Distribution::url('js/components/records/pagination.js') }}"></script>
+  <script src ="{{ \App\Support\Distribution::url('js/components/records/pagination.js') }}?v=20261217-2"></script>
   <script>
     window.authenticated = {{ Auth::check() ? 'true' : 'false' }};
     window.isAdministrator = @json($speciesPhotoLinkIsAdministrator ?? false);
@@ -423,6 +371,6 @@
     window.homeUrl = @json(url('/'));
     window.waitImg = @json(url('/storage/img/wait.png'));
   </script>
-  <script type="module" src="{{ \App\Support\Distribution::url('js/components/records/main.js') }}"></script>
+  <script type="module" src="{{ \App\Support\Distribution::url('js/components/records/main.js') }}?v=20261217-2"></script>
   @endslot
 </x-kaikon::app-layout>

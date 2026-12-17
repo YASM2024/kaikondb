@@ -33,33 +33,14 @@
                 <input id="keyword" name="keyword" type="text" class="form-control" placeholder="論文の表題、種名、地名など">
             </div>
 
-    <div class="mb-3">
-      <!-- Tabs -->
-      <div class="card-header p-0">
-        <ul class="nav nav-tabs" id="searchPostTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active px-3" id="tab-search"
-                    data-bs-toggle="tab" data-bs-target="#pane-search"
-                    type="button" role="tab" aria-controls="pane-search" aria-selected="true">
-              検索
-            </button>
-          </li>
-          @if (Auth::check() && Auth::user()->canModerate())
-          <li class="nav-item" role="presentation">
-            <a class="nav-link px-3" id="tab-post" href="{{ route('literature.create') }}">
-              登録
-            </a>
-          </li>
-          @endif
-          @if (config('kaikon.SupportFormUrl'))
-          <li class="nav-item" role="presentation">
-            <a class="nav-link px-3" href="{{ config('kaikon.SupportFormUrl') }}" target="_blank" rel="noopener">
-              情報提供 <i class="bi bi-box-arrow-up-right small"></i>
-            </a>
-          </li>
-          @endif
-        </ul>
-      </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" for="order_id">{{__('messages.Taxon')}}</label>
+                <select id="order_id" name="order_id" class="form-select">
+                  <option value="">{{ session('locale') == 'en' ? 'select order...' : '目(order)を選択...' }}</option>
+                  @foreach ( $orders as $order )
+                  <option value="{{ $order->order_id }}">{{ session('locale') == 'en' ? '' : $order->order_ja }} {{ $order->order }}</option>
+                  @endforeach
+                </select>
 
             </div>
 
