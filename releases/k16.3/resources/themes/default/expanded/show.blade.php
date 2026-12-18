@@ -3,5 +3,7 @@
     {{ $header }}
     @endslot
 
-    {{ \App\Support\ExpandedPageHtml::render($body) }}
+    <div data-expanded-body>
+        {{ \App\Support\ExpandedPageHtml::render($body) }}
+    </div>
 </x-kaikon::app-layout>

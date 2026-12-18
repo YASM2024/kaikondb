@@ -47,10 +47,21 @@ const text = '蝶 <b>標本</b> & "観察" O\'Neil';
         assert.deepEqual(errors, []);
         // Parse the rendered page again as HTML in Edge, without site scripts or networking.
         const viewer = await browser.newPage({ javaScriptEnabled: false });
+        const css = fs.readFileSync(path.resolve(__dirname, '../../../../share/public/themes/default/css/bootstrap.min.css'), 'utf8');
         await viewer.route('**/*', route => route.abort());
         for (const locale of ['ja', 'en']) {
             for (const suffix of ['', '-preview']) {
-                await viewer.setContent(fixture('expanded-' + locale + suffix + '.html'));
+                const html = fixture('expanded-' + locale + suffix + '.html');
+                await viewer.setContent(html.replace('</head>', () => '<style>' + css + '</style></head>'));
+                for (const width of [390, 767, 768, 867, 868, 1280]) {
+                    await viewer.setViewportSize({ width, height: 800 });
+                    assert.equal(await viewer.getByText('小画面用', { exact: true }).isVisible(), width <= 767);
+                    assert.equal(await viewer.getByText('大画面用', { exact: true }).isVisible(), width > 767);
+                    const sections = viewer.getByText('管理運営', { exact: true });
+                    assert.equal(await sections.count(), 2);
+                    assert.equal(await sections.first().isVisible(), width >= 868);
+                    assert.equal(await sections.last().isVisible(), width < 868);
+                }
                 const paragraph = viewer.locator('p').filter({ hasText: '観察' });
                 assert.equal(await paragraph.locator('strong').textContent(), '観察');
                 assert.equal(await paragraph.locator('a').first().getAttribute('href'), '/photos');

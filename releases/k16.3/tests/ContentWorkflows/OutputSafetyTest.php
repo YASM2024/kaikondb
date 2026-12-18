@@ -72,10 +72,33 @@ test('expanded page markup preserves safe links and table structure without extr
     expect(\App\Support\ExpandedPageHtml::render($html)->toHtml())->toBe($html);
 });
 
+test('expanded CSS stays inside the body and keeps local anchors', function () {
+    $source = '<style>body, div > .photo {display:flex;position:fixed;gap:1rem}'
+        .'@media (min-width: 50em) {#notes {display:none}}'
+        .'[data-secret] {display:block} .photo {width:url(/track)}</style>'
+        .'<form><style>div {visibility:hidden}</style></form>'
+        .'<div><img class="photo" src="/sample.jpg" style="width:100%;height:expression(bad)">'
+        .'<a href="#notes">link</a><p id="notes">text</p></div>';
+    $html = \App\Support\ExpandedPageHtml::render($source)->toHtml();
+    expect($html)->toBe('<style>[data-expanded-body] body{display:flex;gap:1rem}'
+        .'[data-expanded-body] div>[data-expanded-class~="photo"]{display:flex;gap:1rem}'
+        .'@media (min-width:50em){[data-expanded-body] #expanded-notes{display:none}}</style>'
+        .'<div><img data-expanded-class="photo" style="width:100%" src="/sample.jpg">'
+        .'<a href="#expanded-notes">link</a><p id="expanded-notes">text</p></div>');
+});
+
 test('expanded content is filtered on display for public and preview in both languages', function () {
     $body = '<h2 class="mb-4 unknown">調査 &amp; 記録</h2><p style="color:red"><strong>観察</strong>'
         .'<a href="/photos" title="一覧" data-extra="omit">写真</a>'
         .'<a href="ftp://example.test/">資料</a><img src="/sample.jpg" alt="標本"></p>'
+        .'<div class="row d-none d-md-flex unknown"><div class="col-md-6">管理運営</div></div>'
+        .'<div class="d-md-none">管理運営</div>'
+        .'<style>/* layout */ .phone {display:none} @media screen and (max-width: 767px) {'
+        .'.phone { display:block !important } #desktop { display:none } }'
+        .'body, .phone {position:fixed;background-image:url(https://invalid.test/bg)}'
+        .'@import "https://invalid.test/css";</style>'
+        .'<div class="phone" style="max-width: 100%;position:fixed" onclick="bad()">小画面用</div>'
+        .'<div id="desktop">大画面用</div>'
         .'<aside>補足</aside><form>除外するフォーム</form>';
     $page = ExpandedPage::create(['route_name' => 'fieldnotes', 'open' => 1, 'seq' => 1,
         'title' => '資料 <標本>', 'title_en' => 'Notes', 'body' => $body, 'body_en' => 'English '.$body]);
@@ -94,6 +117,11 @@ test('expanded content is filtered on display for public and preview in both lan
                 file_put_contents($dir.'/detail.html', view('kaikon::photos.partials.modal-detail')->render());
             }
             $response->assertSee('<h2 class="mb-4">調査 &amp; 記録', false)
+                ->assertSee('max-width:100%', false)->assertSee('display:block!important', false)
+                ->assertDontSee('invalid.test')->assertDontSee('onclick="bad()"', false)
+                ->assertDontSee('position:fixed', false)
+                ->assertSee('<div class="row d-none d-md-flex"><div class="col-md-6">管理運営</div></div>', false)
+                ->assertSee('<div class="d-md-none">管理運営</div>', false)
                 ->assertSee('<strong>観察</strong>', false)->assertSee('href="/photos"', false)
                 ->assertSee('alt="標本"', false)->assertSee('補足')
                 ->assertDontSee('color:red', false)->assertDontSee('data-extra="omit"', false)
@@ -107,4 +135,5 @@ test('expanded content is filtered on display for public and preview in both lan
         }
     }
     expect($page->refresh()->body)->toBe($body);
+    expect($page->body_en)->toBe('English '.$body);
 });
