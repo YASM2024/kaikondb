@@ -72,6 +72,33 @@ test('expanded page markup preserves safe links and table structure without extr
     expect(\App\Support\ExpandedPageHtml::render($html)->toHtml())->toBe($html);
 });
 
+test('expanded pages preserve Bootstrap classes and filter unrelated names', function () {
+    $classes = 'rounded bg-danger-subtle alert alert-danger border-start border-4 '
+        .'justify-content-md-between col-xxl-6 text-bg-primary visually-hidden ssj text-left';
+    $source = '<div class="'.$classes.'  unknown com">Notice</div>';
+    expect(\App\Support\ExpandedPageHtml::render($source)->toHtml())
+        ->toBe('<div class="'.$classes.'">Notice</div>');
+});
+
+test('expanded tabs and accordion controls reference only local panels', function () {
+    $source = '<nav class="nav nav-tabs" role="tablist">'
+        .'<button id="first" class="nav-link active" data-bs-toggle="tab" data-bs-target="#one" aria-controls="one">One</button>'
+        .'<a class="nav-link" data-toggle="pill" href="#two">Two</a></nav>'
+        .'<div class="tab-content"><div id="one" class="tab-pane fade show active" aria-labelledby="first">A</div>'
+        .'<div id="two" class="tab-pane">B</div></div>'
+        .'<div id="group" class="accordion"><a data-bs-toggle="collapse" href="#details" aria-expanded="false">More</a>'
+        .'<div class="accordion-collapse collapse" id="details" data-bs-parent="#group">Details</div></div>'
+        .'<button onclick="bad()" data-bs-toggle="collapse" data-bs-target="#outside">Bad</button>'
+        .'<a data-toggle="tab" data-target="#one,body" data-parent="#outside">Bad</a>';
+    $html = \App\Support\ExpandedPageHtml::render($source)->toHtml();
+    expect($html)->toContain('<nav class="nav nav-tabs" role="tablist">', 'type="button"', 'aria-controls="expanded-one"',
+        'data-bs-toggle="tab" data-bs-target="#expanded-one"', 'aria-labelledby="expanded-first"',
+        'data-bs-toggle="pill" data-bs-target="#expanded-two"', 'class="tab-pane fade show active"',
+        'data-bs-toggle="collapse" data-bs-target="#expanded-details"', 'aria-expanded="false"',
+        'class="accordion-collapse collapse"', 'data-bs-parent="#expanded-group"')
+        ->not->toContain('onclick', 'outside', ',body');
+});
+
 test('expanded CSS stays inside the body and keeps local anchors', function () {
     $source = '<style>body, div > .photo {display:flex;position:fixed;gap:1rem}'
         .'@media (min-width: 50em) {#notes {display:none}}'

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 
 use App\Models\ExpandedPage;
+use App\Support\HomeNotices;
 
 class ExpandedPageController extends Controller
 {
@@ -34,6 +35,45 @@ class ExpandedPageController extends Controller
     public function index(){
         $expanded_pages = ExpandedPage::orderBy('seq', 'asc')->get();
         return view('kaikon::expanded.index', ['expanded_pages' => $expanded_pages]);
+    }
+
+    public function notices()
+    {
+        $items = HomeNotices::all();
+        return view('kaikon::expanded.notices', ['items' => $items, 'version' => HomeNotices::version($items)]);
+    }
+
+    public function saveNotice(Request $request)
+    {
+        $data = $request->validate([
+            'version' => 'required|string|size:64',
+            'index' => 'required|integer|min:-1',
+            'action' => 'required|in:save,delete',
+        ]);
+        $notice = null;
+        if ($data['action'] === 'save') {
+            $fields = $request->validate([
+                'date' => 'required|date_format:Y-m-d',
+                'category' => 'required|in:important,system,update',
+                'title' => 'required|string|max:255',
+                'body' => 'required|string|max:10000',
+                'title_en' => 'nullable|required_with:body_en|string|max:255',
+                'body_en' => 'nullable|required_with:title_en|string|max:10000',
+            ]);
+            $notice = [
+                'date' => $fields['date'],
+                'category' => $fields['category'],
+                'ja' => ['title' => $fields['title'], 'body' => $fields['body']],
+            ];
+            if (isset($fields['title_en'])) {
+                $notice['en'] = ['title' => $fields['title_en'], 'body' => $fields['body_en']];
+            }
+        }
+        if (! HomeNotices::save($data['version'], (int) $data['index'], $notice)) {
+            return to_route('expanded_page.notices')->withErrors(['version' => '一覧が変更されました。最新の内容をご確認ください。']);
+        }
+
+        return to_route('expanded_page.notices')->with('status', $notice ? 'お知らせを保存しました。' : 'お知らせを削除しました。');
     }
 
     private const CSV_FIELDS = ['route_name', 'title', 'title_en', 'body', 'body_en', 'seq', 'open'];

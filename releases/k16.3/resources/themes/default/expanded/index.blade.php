@@ -1,6 +1,7 @@
 <x-kaikon::masters.page header="拡張ページ管理" script="/js/components/expanded/index.js">
     <div class="container py-4">
         <x-kaikon::masters.toolbar title="拡張ページ管理" add-button-id="addPageButton" add-button-label="ページを追加" />
+        <a class="btn btn-outline-primary mb-3" href="{{ route('expanded_page.notices') }}">トップページのお知らせを編集</a>
         @if(session('imported'))
             <div class="alert alert-success">{{ session('imported') }}件を取り込みました。</div>
         @endif

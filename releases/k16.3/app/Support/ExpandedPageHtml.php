@@ -18,19 +18,28 @@ final class ExpandedPageHtml
         'strong', 'em', 'b', 'i', 'u', 's', 'small', 'sub', 'sup', 'mark',
         'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'blockquote', 'pre', 'code',
         'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
-        'a', 'img', 'figure', 'figcaption', 'ruby', 'rt', 'rp',
+        'a', 'img', 'figure', 'figcaption', 'ruby', 'rt', 'rp', 'nav', 'button',
     ];
 
-    // Retain the formatting used by ExpandedPageSeeder.
-    private const CLASSES = [
-        'row', 'img-fluid', 'table', 'table-responsive',
-        'container', 'py-2', 'text-left', 'bg-light', 'p-3', 'p-sm-5', 'mb-4', 'rounded',
-        'pb-0', 'pb-sm-0', 'px-3', 'px-sm-5', 'ssj', 'mt-3', 'px-md-0', 'h5',
-    ];
+    private static function allowedClasses(): array
+    {
+        static $classes = null;
+        if ($classes === null) {
+            // Both themes use this Bootstrap stylesheet. Read selectors only, once per request.
+            $css = file_get_contents(public_path('themes/default/css/bootstrap.min.css'));
+            $css = preg_replace('~/\*.*?\*/~s', '', $css);
+            preg_match_all('/[^{}]+(?=\{)/', $css, $selectors);
+            preg_match_all('/\.([a-zA-Z_][\w-]*)/', implode(' ', $selectors[0]), $names);
+            // Keep legacy formatting from ExpandedPageSeeder.
+            $classes = array_fill_keys([...$names[1], 'text-left', 'ssj'], true);
+        }
+
+        return $classes;
+    }
 
     private const DROP_CONTENT = [
         'script', 'style', 'template', 'noscript', 'iframe', 'object', 'embed',
-        'form', 'button', 'input', 'textarea', 'select', 'title', 'xmp', 'plaintext',
+        'form', 'input', 'textarea', 'select', 'title', 'xmp', 'plaintext',
     ];
 
     public static function render(?string $source): HtmlString
@@ -115,12 +124,8 @@ final class ExpandedPageHtml
         $attrs = [];
         // Keep complementary mobile and desktop layouts from appearing together.
         $tokens = iterator_to_array($element->classList);
-        $classes = array_filter($tokens, static fn (string $class): bool =>
-            in_array($class, self::CLASSES, true)
-            || preg_match('/^(?:m[xytebs]?|p[xytebs]?|gap|g[xy]?)(?:-(?:sm|md|lg|xl|xxl))?-[0-5]$/D', $class)
-            || preg_match('/^d-(?:(?:sm|md|lg|xl|xxl)-)?(?:none|block|inline|inline-block|flex|inline-flex|grid|table|table-row|table-cell)$/D', $class)
-            || preg_match('/^col(?:-(?:sm|md|lg|xl|xxl))?(?:-(?:auto|[1-9]|1[0-2]))?$/D', $class)
-        );
+        $allowed = self::allowedClasses();
+        $classes = array_filter($tokens, static fn (string $class): bool => isset($allowed[$class]));
         if ($classes !== []) {
             $attrs['class'] = implode(' ', $classes);
         }
@@ -153,7 +158,49 @@ final class ExpandedPageHtml
             }
         }
 
+        self::addControls($element, $ids, $attrs);
+
         return $attrs;
+    }
+
+    private static function addControls(Element $element, array $ids, array &$attrs): void
+    {
+        if ($element->localName === 'button') {
+            $attrs['type'] = 'button';
+            if ($element->hasAttribute('disabled')) {
+                $attrs['disabled'] = 'disabled';
+            }
+        }
+        $role = $element->getAttribute('role');
+        if (in_array($role, ['tablist', 'tab', 'tabpanel', 'button', 'presentation', 'region'], true)) {
+            $attrs['role'] = $role;
+        }
+        foreach (['aria-selected', 'aria-expanded', 'aria-disabled'] as $name) {
+            $value = $element->getAttribute($name);
+            if (in_array($value, ['true', 'false'], true)) {
+                $attrs[$name] = $value;
+            }
+        }
+        foreach (['aria-controls', 'aria-labelledby'] as $name) {
+            $id = $element->getAttribute($name);
+            if ($id !== null && isset($ids[$id])) {
+                $attrs[$name] = $ids[$id];
+            }
+        }
+
+        // Bootstrap resolves selectors globally. Only emit references to IDs in this body.
+        $parent = $element->getAttribute('data-bs-parent') ?? $element->getAttribute('data-parent') ?? '';
+        if (str_starts_with($parent, '#') && isset($ids[substr($parent, 1)])) {
+            $attrs['data-bs-parent'] = '#'.$ids[substr($parent, 1)];
+        }
+        $toggle = $element->getAttribute('data-bs-toggle') ?? $element->getAttribute('data-toggle');
+        $target = $element->getAttribute('data-bs-target') ?? $element->getAttribute('data-target')
+            ?? $element->getAttribute('href') ?? '';
+        if (in_array($toggle, ['tab', 'pill', 'list', 'collapse'], true)
+            && str_starts_with($target, '#') && isset($ids[substr($target, 1)])) {
+            $attrs['data-bs-toggle'] = $toggle;
+            $attrs['data-bs-target'] = '#'.$ids[substr($target, 1)];
+        }
     }
 
     private static function allowedUrl(string $url, bool $link): bool

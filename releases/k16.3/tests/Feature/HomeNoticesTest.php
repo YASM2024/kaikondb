@@ -3,9 +3,41 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
+use App\Support\HomeNotices;
+use Illuminate\Support\Facades\Storage;
 
 class HomeNoticesTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+    }
+
+    public function test_notice_editor_updates_home_and_rejects_stale_changes(): void
+    {
+        \Tests\Support\IsolatedDatabase::boot($this);
+        $this->withoutVite();
+        $this->actingAs(\Tests\Support\IsolatedDatabase::userWithRole('Administrator', '999'));
+        config(['home_notices' => []]);
+        $url = '/admin/exp/notices';
+        $this->get($url)->assertOk()->assertSee('保存して公開');
+        $data = ['index' => -1, 'action' => 'save', 'version' => HomeNotices::version([]),
+            'date' => '2026-12-18', 'category' => 'update', 'title' => '追加', 'body' => '本文'];
+        $this->post($url, $data + ['title_en' => 'Test'])->assertSessionHasErrors('body_en');
+        $this->post($url, $data)->assertSessionHas('status');
+        $this->get($url)->assertOk()->assertSee('本文');
+        $data['index'] = 0;
+        $data['title'] = '変更後';
+        $this->post($url, $data)->assertSessionHasErrors('version');
+        $data['version'] = HomeNotices::version(HomeNotices::all());
+        $this->post($url, $data)->assertSessionHas('status');
+        $this->view('kaikon::pages.home-notices')->assertSee('変更後');
+        $this->post($url, ['action' => 'delete', 'index' => 0, 'version' => HomeNotices::version(HomeNotices::all())])
+            ->assertSessionHas('status');
+        $this->assertSame([], HomeNotices::all());
+    }
+
     public function test_empty_notices(): void
     {
         app()->setLocale('ja');

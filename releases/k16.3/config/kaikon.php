@@ -15,20 +15,20 @@ return [
         'en' => env('APP_NAME_EN', 'Project Title'),
     ],
     'FirstMessage' => [
-        'ja' => '【例】山梨の昆虫を調べよう。',
-        'en' => '【例】Let’s explore Yamanashi’s insects.',
+        'ja' => '山梨の昆虫を調べよう。',
+        'en' => 'Let’s explore Yamanashi’s insects.',
     ],
     'SubTitle' => [
-        'ja' => '【例】-山梨県の昆虫総まとめプロジェクト-',
-        'en' => '【例】-Yamanashi Prefecture’s Insect Biodiversity Project-',
+        'ja' => '-山梨県の昆虫総まとめプロジェクト-',
+        'en' => '-Yamanashi Prefecture’s Insect Biodiversity Project-',
     ],
     'OrganizationName' => [
-        'ja' => '【例】かいの国昆虫ネットワーク',
-        'en' => '【例】Entomorogical Network of Yamanashi, Japan',
+        'ja' => 'かいの国昆虫ネットワーク',
+        'en' => 'Entomorogical Network of Yamanashi, Japan',
     ],
     'ExpandedArea' => [
-        'ja' => '【例】運営情報',
-        'en' => '【例】Operation',
+        'ja' => '運営情報',
+        'en' => 'Operation',
     ],
     'Administrator' => env('ADMIN_NAME', 'システム管理者名'),
     'Email'         => env('ADMIN_EMAIL', 'email@example.com'),
