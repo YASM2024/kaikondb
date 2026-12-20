@@ -391,7 +391,7 @@ Route::group(['middleware' => ['web']], function () {
         
             // 運営情報管理 
             Route::get('/admin/exp', [ExpandedPageController::class,'index'])->name('expanded_page.index');
-            Route::get('/admin/exp/export', [ExpandedPageController::class,'export'])->name('expanded_page.export');
+            Route::match(['get', 'post'], '/admin/exp/export', [ExpandedPageController::class,'export'])->name('expanded_page.export');
             Route::post('/admin/exp/import', [ExpandedPageController::class,'import'])->name('expanded_page.import');
             Route::get('/admin/exp/create', [ExpandedPageController::class,'showForm'])->name('expanded_page.showCreate');
             Route::post('/admin/exp/create', [ExpandedPageController::class,'create'])->name('expanded_page.create');

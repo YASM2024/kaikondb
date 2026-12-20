@@ -1,4 +1,5 @@
 * text=auto eol=lf
+/releases/*/public/build/** -text
 
 *.blade.php diff=html
 *.css diff=css

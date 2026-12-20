@@ -15,6 +15,27 @@
         <input id="entered" class="d-none" type="text" name="entered" value="1">
 
         <div class="row mb-0">
+            <label for="page_type" class="col-sm-3 custom-border col-form-label text-danger">区分</label>
+            <div class="col-sm-9 custom-border col-form-label">
+                <select id="page_type" name="page_type" class="form-select" required>
+                    <option value="expanded_page" @selected(old('page_type', $page->page_type ?? 'expanded_page') === 'expanded_page')>拡張ページ</option>
+                    <option value="notice" @selected(old('page_type', $page->page_type ?? 'expanded_page') === 'notice')>お知らせ</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="notice_category_area" class="row mb-0" @if(old('page_type', $page->page_type ?? 'expanded_page') !== 'notice') hidden @endif>
+            <label for="notice_category" class="col-sm-3 custom-border col-form-label">お知らせの分類</label>
+            <div class="col-sm-9 custom-border col-form-label">
+                <select id="notice_category" name="notice_category" class="form-select">
+                    @foreach (['important' => '重要なお知らせ', 'system' => 'システム情報', 'other' => 'その他'] as $value => $label)
+                        <option value="{{ $value }}" @selected(old('notice_category', $page->notice_category ?? 'other') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="row mb-0">
             <label for="route_name" class="col-sm-3 custom-border col-form-label text-danger">
                 <span>識別子</span>
             </label>
@@ -50,6 +71,24 @@
             </label>
             <div class="col-sm-9 custom-border col-form-label">
                 <input id="title_en" type="text" name="title_en" class="form-control" value="{{ old('title_en', $page->title_en ?? '') }}">
+            </div>
+        </div>
+
+        <div class="row mb-0">
+            <div class="col-sm-3 custom-border col-form-label d-flex justify-content-between align-items-start">
+                <label for="summary">サマリ</label>
+                <button type="button" data-bs-toggle="collapse" data-bs-target="#summary_en_area" aria-expanded="false" aria-controls="summary_en_area" class="btn btn-sm btn-secondary collapsed">+English</button>
+            </div>
+            <div class="col-sm-9 custom-border col-form-label">
+                <textarea id="summary" name="summary" class="form-control" rows="2" maxlength="255">{{ old('summary', $page->summary ?? '') }}</textarea>
+                <div class="form-text">日本語・英語ともに任意、各255文字以内</div>
+            </div>
+        </div>
+
+        <div id="summary_en_area" class="row mb-0 collapse">
+            <label for="summary_en" class="col-sm-3 custom-border col-form-label">(SUMMARY)</label>
+            <div class="col-sm-9 custom-border col-form-label">
+                <textarea id="summary_en" name="summary_en" class="form-control" rows="2" maxlength="255">{{ old('summary_en', $page->summary_en ?? '') }}</textarea>
             </div>
         </div>
 

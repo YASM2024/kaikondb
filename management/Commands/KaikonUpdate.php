@@ -81,7 +81,7 @@ class KaikonUpdate extends Command
 
     private function inspect(ReleaseManager $manager, string $name, array $source): array
     {
-        $report = $manager->check($name);
+        $report = $manager->check($name, false, ! $this->rollback);
         $this->showReport($report);
         if ($report['database'] !== $source['database']) {
             throw new RuntimeException("$name の DB または APP_KEY が稼働版と一致しません。");
@@ -119,6 +119,10 @@ class KaikonUpdate extends Command
             return self::SUCCESS;
         }
         $dir = $manager->directory($to);
+        if (! $this->rollback && isset($target['bundle'])) {
+            $manager->run($dir, ['kaikon-app:probe', '--publish='.$target['bundle']]);
+            $this->info('公開ファイルの展開と照合が完了しました。');
+        }
         $manager->run($dir, ['config:cache']);
         if ($manager->current() !== $from || $this->inspect($manager, $to, $source)['pending'] !== $target['pending']) {
             throw new RuntimeException('事前検査から状態が変わりました。再確認してください。');

@@ -6,44 +6,35 @@ use Tests\TestCase;
 
 class HomeNoticesTest extends TestCase
 {
-    public function test_empty_notices(): void
+    public function test_home_shows_only_published_notices_and_links_to_body(): void
     {
-        app()->setLocale('ja');
-        config(['home_notices' => []]);
-        $this->view('kaikon::pages.home-notices')
-            ->assertSee('現在、お知らせはありません。')->assertDontSee('<details', false);
-    }
-
-    public function test_home_notices_are_prioritized_and_escaped(): void
-    {
-        app()->setLocale('ja');
-        config(['kaikon.LITERATURES' => 1, 'home_notices' => [
-            ['category' => 'update', 'date' => '2026-12-15',
-                'ja' => ['title' => '文献追加', 'body' => '18件']],
-            ['category' => 'system', 'date' => '2026-12-17',
-                'ja' => ['title' => '定期保守', 'body' => '夜間']],
-            ['category' => 'important', 'date' => '2026-12-14',
-                'ja' => ['title' => '脆弱性対応 <b>', 'body' => '<script>alert(1)</script>'],
-                'en' => ['title' => 'Security update', 'body' => 'Resolved']],
-        ]]);
-
         \Tests\Support\IsolatedDatabase::boot($this);
         $this->withoutVite();
-        $page = $this->view('kaikon::pages.welcome', [
-            'literatures_count' => 1, 'species_count' => 2,
-            'literatures_last_update' => '2026.12.15', 'species_last_update' => '2026.12.15',
-            'homeMosaic' => [],
-        ]);
-        $page->assertSeeInOrder(['id="myCarousel"', '重要なお知らせ', '脆弱性対応 &lt;b&gt;',
-            '&lt;script&gt;alert(1)&lt;/script&gt;', 'システム情報', '更新情報', 'id="ModalLiteratureChart"'], false)
-            ->assertDontSee('<script>alert(1)</script>', false);
-
-        if ($file = getenv('KAIKON_NOTICE_HTML')) {
-            file_put_contents($file, (string) $page);
+        url()->forceRootUrl('http://localhost');
+        app()->setLocale('ja');
+        $view = fn () => $this->view('kaikon::pages.home-notices');
+        $base = ['page_type' => 'notice', 'open' => 1, 'seq' => 2,
+            'title_en' => 'News', 'body' => '<p>本文テスト</p>', 'body_en' => 'Details'];
+        foreach ([
+            ['route_name' => 'draft', 'title' => '下書き', 'open' => 0],
+            ['route_name' => 'info', 'title' => '一般情報', 'page_type' => 'expanded_page'],
+        ] as $row) {
+            \App\Models\ExpandedPage::create($row + $base);
         }
-
+        $view()->assertSee('現在、お知らせはありません。');
+        \App\Models\ExpandedPage::create(['route_name' => 'second', 'title' => '次の表題',
+            'summary' => '概要のみ', 'title_en' => 'Second'] + $base);
+        \App\Models\ExpandedPage::create(['route_name' => 'first', 'title' => '最初の表題', 'seq' => 1,
+            'summary' => '<script>例</script>', 'summary_en' => 'Overview'] + $base);
+        \App\Models\ExpandedPage::create(['route_name' => 'urgent', 'notice_category' => 'important', 'title' => '運営からのお願い', 'seq' => 3] + $base);
+        \App\Models\ExpandedPage::create(['route_name' => 'maintenance', 'notice_category' => 'system', 'title' => '接続について', 'seq' => 4] + $base);
+        $view()->assertSeeInOrder(['その他', '最初の表題', '<script>例</script>', '次の表題', '概要のみ',
+            '重要なお知らせ', '運営からのお願い', 'システム情報', '接続について'])
+            ->assertDontSee('下書き')->assertDontSee('一般情報')->assertDontSee('本文テスト')
+            ->assertSee('href="'.route('expanded_page', 'first').'"', false);
+        $this->get('/expanded/first')->assertOk()->assertSee('本文テスト');
+        $this->get('/expanded/draft')->assertNotFound();
         app()->setLocale('en');
-        $this->view('kaikon::pages.home-notices')
-            ->assertSeeInOrder(['Important notice', 'Security update', 'Resolved', 'System information', '定期保守', 'Updates']);
+        $view()->assertSeeInOrder(['Other', 'News', 'Overview', 'Second', '概要のみ', 'Important notice', 'System information']);
     }
 }

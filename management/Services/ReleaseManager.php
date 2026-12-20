@@ -60,7 +60,7 @@ final class ReleaseManager
         return $dir;
     }
 
-    public function check(string $name, bool $viaRoot = false): array
+    public function check(string $name, bool $viaRoot = false, bool $candidate = false): array
     {
         $dir = $this->directory($name);
         if (! is_writable($this->root) || ! is_writable($dir.'/bootstrap/cache')) {
@@ -73,6 +73,10 @@ final class ReleaseManager
             is_file($commands.'/KaikonVersion.php') => ['kaikon:version', '--probe'],
             default => ['kaikon:probe'],
         };
+        // Production packages can omit the build scripts.
+        if ($candidate && self::compare($name, 'k16.3.3') >= 0) {
+            $probe[] = '--bundle';
+        }
         $process = $this->run($viaRoot ? $this->root : $dir, $probe);
         $report = json_decode(trim($process), true);
         if (($report['version'] ?? null) !== $name || ! is_array($report['pending'] ?? null)

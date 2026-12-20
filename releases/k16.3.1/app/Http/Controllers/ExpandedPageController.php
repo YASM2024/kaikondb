@@ -36,15 +36,23 @@ class ExpandedPageController extends Controller
         return view('kaikon::expanded.index', ['expanded_pages' => $expanded_pages]);
     }
 
-    private const CSV_FIELDS = ['route_name', 'title', 'title_en', 'body', 'body_en', 'seq', 'open'];
+    private const LEGACY_CSV_FIELDS = ['route_name', 'title', 'title_en', 'body', 'body_en', 'seq', 'open'];
+    private const CSV_FIELDS_V2 = [...self::LEGACY_CSV_FIELDS, 'page_type', 'summary', 'summary_en'];
+    private const CSV_FIELDS = [...self::CSV_FIELDS_V2, 'notice_category'];
 
-    public function export()
+    public function export(Request $request)
     {
-        return response()->streamDownload(function () {
+        $pages = ExpandedPage::orderBy('seq');
+        if ($request->isMethod('post')) {
+            $data = $request->validate(['ids' => ['required', 'string', 'regex:/\A[0-9]+(?:,[0-9]+)*\z/']]);
+            $pages->whereIntegerInRaw('id', explode(',', $data['ids']));
+        }
+
+        return response()->streamDownload(function () use ($pages) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, self::CSV_FIELDS, ',', '"', '');
-            foreach (ExpandedPage::orderBy('seq')->cursor() as $page) {
+            foreach ($pages->cursor() as $page) {
                 fputcsv($out, $page->only(self::CSV_FIELDS), ',', '"', '');
             }
             fclose($out);
@@ -59,7 +67,8 @@ class ExpandedPageController extends Controller
         if ($file->fread(3) !== "\xEF\xBB\xBF") {
             $file->rewind();
         }
-        if ($file->fgetcsv() !== self::CSV_FIELDS) {
+        $fields = $file->fgetcsv();
+        if (!in_array($fields, [self::CSV_FIELDS, self::CSV_FIELDS_V2, self::LEGACY_CSV_FIELDS], true)) {
             return back()->withErrors(['csv' => 'ダウンロードしたCSVと同じ列名・列順で保存してください。']);
         }
 
@@ -69,12 +78,18 @@ class ExpandedPageController extends Controller
                 continue;
             }
             $number = count($rows) + 1;
-            if (count($values) !== count(self::CSV_FIELDS) || !mb_check_encoding($values, 'UTF-8')) {
+            if (count($values) !== count($fields) || !mb_check_encoding($values, 'UTF-8')) {
                 return back()->withErrors(['csv' => "データ{$number}件目の列数または文字コードが不正です。"]);
             }
-            $row = array_combine(self::CSV_FIELDS, $values);
+            $row = array_combine($fields, $values);
+            foreach (['summary', 'summary_en', 'notice_category'] as $field) {
+                if (($row[$field] ?? null) === '') {
+                    $row[$field] = null;
+                }
+            }
             $key = mb_strtolower($row['route_name']);
             $validator = Validator::make($row, [
+                ...self::PAGE_DETAILS_RULES,
                 'route_name' => ['required', 'max:255', 'regex:~^[^/\\\\?#\x00-\x20]+$~u', 'not_in:.,..'],
                 'title' => 'required|max:255',
                 'title_en' => 'max:255',
@@ -158,10 +173,18 @@ class ExpandedPageController extends Controller
         ]);
     }
 
+    private const PAGE_DETAILS_RULES = [
+        'page_type' => 'sometimes|required|string|in:expanded_page,notice',
+        'notice_category' => 'nullable|string|in:important,system,other|prohibited_if:page_type,expanded_page',
+        'summary' => 'nullable|string|max:255',
+        'summary_en' => 'nullable|string|max:255',
+    ];
+
     public function create(Request $request){
         // バリデーションルール
         $inputs = $request->all();
         $rules = [
+            ...self::PAGE_DETAILS_RULES,
             'route_name' => 'required|string|max:255',
             'title' => 'required|string|max:255',
             'body' => 'required|string',
@@ -188,6 +211,7 @@ class ExpandedPageController extends Controller
         try{
             ExpandedPage::where('seq', '>=', $newSeq)->increment('seq');
             ExpandedPage::create([
+                ...$request->only(array_keys(self::PAGE_DETAILS_RULES)),
                 'route_name' => $request->input('route_name'),
                 'title' => $request->input('title'),
                 'title_en' => $request->input('title_en') ?? $request->input('title'),
@@ -208,6 +232,7 @@ class ExpandedPageController extends Controller
         // バリデーションルール
         $inputs = $request->all();
         $rules = [
+            ...self::PAGE_DETAILS_RULES,
             'id' => 'required|integer',
             'route_name' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',
@@ -258,6 +283,7 @@ class ExpandedPageController extends Controller
                     ExpandedPage::whereBetween('seq', [$newSeq, $oldSeq - 1])->increment('seq');
                 }
             }
+            $record->fill($request->only(array_keys(self::PAGE_DETAILS_RULES)));
             if($request->input('title') !== null) { $record->title = $request->input('title'); }
             if($request->input('title') !== null) { $record->title_en = $request->input('title_en') ?? $request->input('title'); }
             if($request->input('body') !== null) { $record->body = $request->input('body'); }

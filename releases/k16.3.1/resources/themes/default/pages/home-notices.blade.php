@@ -1,8 +1,9 @@
 @php
-  $notices = collect(config('home_notices', []))
-      ->whereInStrict('category', ['important', 'system', 'update'])
-      ->sortByDesc('date')
-      ->sortByDesc(fn ($notice) => $notice['category'] === 'important');
+  $english = app()->getLocale() === 'en';
+  $notices = \App\Models\ExpandedPage::where('page_type', 'notice')
+      ->where('open', 1)
+      ->orderBy('seq')->orderBy('id')
+      ->get(['route_name', 'title', 'title_en', 'summary', 'summary_en', 'notice_category']);
 @endphp
 <style>
   .home-notices {
@@ -15,57 +16,23 @@
   }
   .home-notices h2 { margin: 0 0 18px; font-size: 25px; font-weight: 700; }
   .home-notices svg { vertical-align: -4px; color: #216849; margin-right: 10px; }
-  .home-notices details { border-bottom: 1px solid #dce3df; }
-  .home-notices summary {
-    cursor: pointer;
-    list-style: none;
-    display: grid;
-    grid-template-columns: 120px 132px 1fr 22px;
-    align-items: center;
-    gap: 16px;
-    padding: 19px 20px;
-    font-weight: 600;
-  }
-  .home-notices summary::-webkit-details-marker { display: none; }
-  .home-notices summary::after { content: "＋"; font-size: 21px; font-weight: 400; }
-  .home-notices [open] summary::after { content: "−"; }
-  .home-notices summary:hover span { text-decoration: underline; text-underline-offset: 4px; }
-  .home-notices time { font: 15px Arial, sans-serif; color: #53615f; letter-spacing: .04em; }
-  .home-notices b {
-    font-size: 13px;
-    line-height: 1.4;
-    padding: 5px 2px;
-    text-align: center;
-    background: #e6f1fa;
-    color: #205d88;
-    border-radius: 5px;
-  }
-  .home-notices .update b { background: #e3f3e9; color: #14633e; }
-  .home-notices .important {
-    background: #fff5f3;
-    border: 1px solid #f2d2ca;
-    border-left: 4px solid #b62f32;
-    border-radius: 9px;
-    color: #882528;
-  }
-  .home-notices .important summary { padding-left: 16px; }
-  .home-notices .important b { background: #b62f32; color: white; }
-  .home-notices p { margin: 0; color: #424e51; font-size: 15px; white-space: pre-line; }
-  .home-notices details p { padding: 0 54px 20px 304px; }
-  .home-notices .important p { padding-left: 300px; }
+  .home-notices article { padding: 14px 0; display: grid; grid-template-columns: 10rem 1fr; gap: 8px 16px; align-items: start; }
+  .home-notices .notice-badge { padding: 4px 8px; border-radius: 5px; background: #edf0f2; color: #45515b; font-size: 14px; font-weight: 600; text-align: center; }
+  .home-notices .notice-important { background: #b62f32; color: white; }
+  .home-notices .notice-system { background: #e6f1fa; color: #205d88; }
+  .home-notices article h3, .home-notices article p { display: inline; }
+  .home-notices article p::before { content: " — "; color: #71817c; }
+  .home-notices article + article { border-top: 1px solid #dce3df; }
+  .home-notices h3 { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 600; }
+  .home-notices h3 a { color: #14633e; text-decoration: underline; text-underline-offset: 4px; }
+  .home-notices h3 a:hover { color: #083d25; }
+  .home-notices p { margin: 6px 0 0; color: #424e51; font-size: 15px; white-space: pre-line; }
   @media (max-width: 760px) {
-    .home-notices { margin: 24px auto; }
+    .home-notices { margin: 24px auto; --notice-padding: 12px; }
     .home-notices h2 { font-size: 21px; }
-    .home-notices summary, .home-notices .important summary {
-      grid-template-columns: auto 1fr 20px;
-      gap: 9px 12px;
-      padding: 16px 12px;
-    }
-    .home-notices b { width: min(122px, 100%); }
-    .home-notices time { font-size: 13px; }
-    .home-notices summary span { grid-column: 1/3; }
-    .home-notices summary::after { grid-column: 3; grid-row: 1/3; }
-    .home-notices details p, .home-notices .important p { padding: 0 12px 16px; }
+    .home-notices article { grid-template-columns: 1fr; }
+    .home-notices .notice-badge { justify-self: start; }
+    .home-notices h3 { font-size: 17px; }
   }
 </style>
 <section class="home-notices" aria-labelledby="home-notices-heading">
@@ -74,17 +41,19 @@
   </h2>
   @forelse ($notices as $notice)
     @php
-      $category = $notice['category'];
-      $copy = $notice[app()->getLocale()] ?? $notice['ja'];
+      $category = $notice->notice_category ?? 'other';
+      $title = $english && filled($notice->title_en) ? $notice->title_en : $notice->title;
+      $summary = $english && filled($notice->summary_en) ? $notice->summary_en : $notice->summary;
     @endphp
-    <details class="{{ $category }}" @if ($category === 'important') open @endif>
-      <summary>
-        <time datetime="{{ $notice['date'] }}">{{ str_replace('-', '.', $notice['date']) }}</time>
-        <b>{{ __('home_notices.'.$category) }}</b>
-        <span>{{ $copy['title'] }}</span>
-      </summary>
-      <p>{{ $copy['body'] }}</p>
-    </details>
+    <article>
+      <span class="notice-badge notice-{{ $category }}">{{ __('home_notices.'.$category) }}</span>
+      <div>
+        <h3><a href="{{ route('expanded_page', ['route_name' => $notice->route_name]) }}">{{ $title }}</a></h3>
+        @if (filled($summary))
+          <p>{{ $summary }}</p>
+        @endif
+      </div>
+    </article>
   @empty
     <p>{{ __('home_notices.empty') }}</p>
   @endforelse

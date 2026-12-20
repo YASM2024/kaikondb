@@ -154,3 +154,24 @@ test('rollback survives a release with a missing autoloader and still checks sha
     $this->assertSame(0, $command->getStatusCode(), $command->getDisplay());
     expect(trim(file_get_contents($this->root.'/current')))->toBe('k16.1');
 });
+
+test('bundle check is read only and failed publication blocks migration and switch', function () {
+    $dir = $this->root.'/releases/k16.3.3';
+    rename($this->root.'/releases/k16.2', $dir);
+    mkdir($dir.'/app/Console/Commands', 0777, true);
+    touch($dir.'/app/Console/Commands/KaikonAppProbe.php');
+    file_put_contents($dir.'/artisan', <<<'PHP'
+<?php
+if (in_array('--publish=test', $argv, true)) {
+    touch(__DIR__.'/attempted');
+    exit(1);
+}
+if ($argv[1] !== 'kaikon-app:probe' || !in_array('--bundle', $argv, true)) exit(1);
+echo json_encode(['version'=>'k16.3.3', 'database'=>'test', 'pending'=>['add_column'], 'bundle'=>'test']);
+PHP);
+    expect(releaseCommand('update', [], ['--check'=>true])->getStatusCode())->toBe(0)
+        ->and(file_exists($dir.'/attempted'))->toBeFalse();
+    expect(releaseCommand('update', ['1','yes','yes','yes'])->getStatusCode())->toBe(1)
+        ->and(file_exists($dir.'/attempted'))->toBeTrue()
+        ->and(trim(file_get_contents($this->root.'/current')))->toBe('k16.1');
+});

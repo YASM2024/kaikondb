@@ -13,9 +13,13 @@ return new class extends Migration
     {
         Schema::create('expanded_pages', function (Blueprint $table) {
             $table->id();
+            $table->enum('page_type', ['expanded_page', 'notice'])->default('expanded_page');
+            $table->enum('notice_category', ['important', 'system', 'other'])->nullable();
             $table->string('route_name');
             $table->string('title');
             $table->string('title_en');
+            $table->string('summary')->nullable();
+            $table->string('summary_en')->nullable();
             $table->text('body');
             $table->text('body_en');
             $table->integer('seq');

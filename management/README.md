@@ -4,7 +4,7 @@
 
 初回は `kaikondb/` 直下の `current` に、最初に使う版のディレクトリ名を1行で指定します。`kaikon:update` は現在の版を読み取ってから新版を探すため、初回の設定には使えません。
 
-1. PHP 8.5系推奨（下限8.4.1）、Composer、Node.js、npm を用意し、管理側と初期版（例 `releases/k16.3/`）を配置します。Web の公開ルートは `share/public/` にします。
+1. PHP 8.5系推奨（下限8.4.1）、Composer、Node.js、npm を用意し、管理側と初期版（例 `releases/k16.3.3/`）を配置します。Web の公開ルートは `share/public/` にします。
 2. `kaikondb/` 直下で次を実行します。`current` が既にある場合は内容を確認し、既存環境の更新には下の「アップデート方法」を使います。
 
 以下の Windows 用コマンドはコマンドプロンプトで実行します。既存の `current` は上書きしません。
@@ -12,25 +12,25 @@
 [Windowsの場合]
 
 ```bat
-if not exist current >current echo k16.3
+if not exist current >current echo k16.3.3
 type current
 ```
 
 [Linuxの場合]
 
 ```sh
-if [ ! -e current ]; then echo k16.3 > current; fi
+if [ ! -e current ]; then echo k16.3.3 > current; fi
 cat current
 ```
 
-3. [k16.3 の初回インストール方法](../releases/k16.3/README.md#初回インストール方法) に従い、依存関係と共有設定を準備し、DB の初期化と管理者登録を行います。
+3. [k16.3.3 の初回インストール方法](../releases/k16.3.3/README.md#初回インストール方法) に従い、依存関係と共有設定を準備し、DB の初期化と管理者登録を行います。
 4. ルートで `php artisan kaikon:version` を実行し、指定した版が「稼働中」と表示されることを確認します。
 
 ## コマンドの実行場所
 
 管理側の依存関係は `management/composer.lock` に固定し、各版の vendor と分離しています。管理コマンドは `management/commands.php` に登録します。ルートの artisan は管理側を先に振り分け、通常の Laravel コマンドとアプリ固有の処理だけを稼働版へ渡します。管理側は `share/.env` を直接読むため、設定変更後はアプリ側の設定キャッシュも更新してください。
 
-`php artisan list kaikon` は共通管理コマンドを表示します。k16.3 のアプリ固有コマンドは `php artisan list kaikon-app`、両方を含む全一覧は `php artisan list` で確認できます。稼働版の起動に失敗する場合は `php management/artisan list kaikon` で管理側だけを確認できます。管理操作は通常どおりルートから実行できます。稼働版を検査できない場合の切り戻しでは、管理側の共有設定で DB と APP_KEY を照合し、旧版の起動検査を行います。稼働版名が不正な場合は先に current の内容を確認してください。
+`php artisan list kaikon` は共通管理コマンドを表示します。k16.3.3 のアプリ固有コマンドは `php artisan list kaikon-app`、両方を含む全一覧は `php artisan list` で確認できます。稼働版の起動に失敗する場合は `php management/artisan list kaikon` で管理側だけを確認できます。管理操作は通常どおりルートから実行できます。稼働版を検査できない場合の切り戻しでは、管理側の共有設定で DB と APP_KEY を照合し、旧版の起動検査を行います。稼働版名が不正な場合は先に current の内容を確認してください。
 
 テストは管理側が `cd management` 後の `php artisan test`、稼働版はルートの `php artisan test` です。両方ともテスト用 SQLite を使用します。
 
@@ -44,7 +44,7 @@ composer audit --locked --no-dev --no-plugins --no-scripts
 composer audit --locked --no-plugins --no-scripts
 ```
 
-1回目は本番依存、2回目は開発依存を含む全体です。終了コード、勧告ID、影響範囲、修正版、担当者と期限を対象タスクに記録します。通信失敗は未評価とし、重大・高の未解消分は公開前に対処するか承認者に保留理由を報告します。自動更新は行いません。ルートに戻り、[対象版のComposer・npm監査](../releases/k16.3/README.md#依存関係の定期監査)も実施してください。対象版が変わった場合はその版の手順を使います。
+1回目は本番依存、2回目は開発依存を含む全体です。終了コード、勧告ID、影響範囲、修正版、担当者と期限を対象タスクに記録します。通信失敗は未評価とし、重大・高の未解消分は公開前に対処するか承認者に保留理由を報告します。自動更新は行いません。ルートに戻り、[対象版のComposer・npm監査](../releases/k16.3.3/README.md#依存関係の定期監査)も実施してください。対象版が変わった場合はその版の手順を使います。
 
 ## PHP 8.5系での依存更新と復旧
 
@@ -68,11 +68,13 @@ composer audit --locked
 composer audit --locked --no-dev
 ```
 
-合成データのテスト環境で同じ場所から `php artisan test` を実行します。開発依存を省く配布では別の空の作業場所で `composer install --no-dev --prefer-dist --no-interaction` と `composer check-platform-reqs --no-dev` を実行します。[アプリ側の手順](../releases/k16.3/README.md#php-85系での依存更新と復旧)も完了してから、管理コマンドの実行や予約処理を止めて配布します。
+合成データのテスト環境で同じ場所から `php artisan test` を実行します。開発依存を省く配布では別の空の作業場所で `composer install --no-dev --prefer-dist --no-interaction` と `composer check-platform-reqs --no-dev` を実行します。[アプリ側の手順](../releases/k16.3.3/README.md#php-85系での依存更新と復旧)も完了してから、管理コマンドの実行や予約処理を止めて配布します。
 
 不具合時は管理操作を停止したまま、旧管理コードと対応する依存一式を復元します。再構築する場合は旧ロックから上記と同じ条件でインストールします。ルートで `php artisan kaikon:version` と `php artisan list kaikon-app` を確認し、対象版と管理側の両方が正常になってから運用を再開します。復旧後は旧版の勧告を再評価してください。
 
 ## アップデート方法
+
+初回移行時も、稼働版の `share/public/build/<稼働版名>/` は切替完了まで残してください。`kaikon:update --check` と `kaikon:update` は稼働版の配布一覧も検証します。「配布一覧がありません」と表示された場合は、稼働版のバックアップから同じ版の distribution.json、manifest.json、assets を一組で復元します。新版のファイルを旧版名で流用しないでください。切替後は旧ページの利用と切り戻しが不要になってから旧版の公開ファイルを整理します。
 
 既存の `current` は手で書き換えません。以下の管理コマンドはすべて `kaikondb/` 直下で実行します。
 
@@ -84,12 +86,12 @@ composer audit --locked --no-dev
 ### 新版の配置と事前確認
 
 Web の公開ルートは `share/public` のみです。`share/.env`、`share/storage` を各版で共有します。
-Composer と npm の依存関係は各版にインストールします。通常の php artisan コマンドは kaikondb 直下で実行します。特定の版を検証する場合はその版のディレクトリで実行します。各サンプルスクリプトの PRJ_PATH は kaikondb 直下を指定します。
+k16.3.3 以降は初回のみ management/Commands/KaikonUpdate.php と management/Services/ReleaseManager.php を更新してください。以後、vendor と public/build 同梱の版はサーバー側で Composer・npm の実行は不要です。Git から取得する場合は版内で composer install を実行してください。通常の php artisan コマンドは kaikondb 直下で実行します。特定の版を検証する場合はその版のディレクトリで実行します。各サンプルスクリプトの PRJ_PATH は kaikondb 直下を指定します。
 開発時は `php artisan serve --host=127.0.0.1 --port=8000` で起動し、環境設定の変更後は再起動します。
 
 1. 新版を `releases/<新版名>/` として現行版の隣に配置し、依存関係、設定キャッシュ、テストを確認します。
 2. 共有の静的ファイルと DB は両版で使える状態を維持します。SQLite では、ルートの `share/.env` に `DB_CONNECTION=sqlite` と `DB_DATABASE=kaikondb.sqlite` を指定します。ファイル名は `share/database/` を基準に解決し、未指定時も `database.sqlite` を使います。別の場所を使う場合は `DB_DATABASE="C:/data/database.sqlite"` などの絶対パスを指定できます。設定変更後はルートで `php artisan config:cache` を実行します。
-3. 信頼できる版だけを配置し、以下のコマンドを kaikondb 直下で実行します。事前チェックでも配置済みの PHP が実行されます。k16.3 では内部検査に `kaikon-app:probe` を使い、従来の `kaikon:probe` にも対応します。共通化前の旧版は版内の `kaikon:version --probe` を使います。共有パス、DB、APP_KEY、未適用のマイグレーションを対象版の別プロセスで検査します。
+3. 信頼できる版だけを配置し、以下のコマンドを kaikondb 直下で実行します。事前チェックでも配置済みの PHP が実行されます。k16.3.3 では内部検査に `kaikon-app:probe` を使い、従来の `kaikon:probe` にも対応します。共通化前の旧版は版内の `kaikon:version --probe` を使います。共有パス、DB、APP_KEY、未適用のマイグレーションを対象版の別プロセスで検査します。
 
 | コマンド | 動作 |
 | --- | --- |
@@ -98,7 +100,7 @@ Composer と npm の依存関係は各版にインストールします。通常
 | `php artisan kaikon:update` | 新版を選択し、確認後に対象版の設定キャッシュを作成。未適用のマイグレーションは個別に実行許可を確認し、切り替える |
 | `php artisan kaikon:rollback` | 配置済みの旧版を選択して切り戻す。旧版に未適用のマイグレーションがある場合は中止 |
 
-切り替え前に DB と共有ファイルのバックアップを別途取得し、新旧両版で使えることを確認してください。互換性を確認できない場合はキャンセルします。DB の変更は旧版が稼働中に始まります。途中で失敗した場合は DB の適用状況を確認してください。資産のビルドも共有先に反映されるため、事前に互換性の確認が必要です。
+切り替え前に DB と共有ファイルのバックアップを別途取得し、新旧両版で使えることを確認してください。互換性を確認できない場合はキャンセルします。DB の変更は旧版が稼働中に始まります。途中で失敗した場合は DB の適用状況を確認してください。k16.3.3 以降は --check で同梱物を検査し、確認後に share/public/build/<版名>/ へ展開します。既存の同版と内容が異なる場合は上書きせず停止します。DB 更新や切替に失敗した場合も展開済みのファイルは残り、同じ内容で再試行できます。
 
 切り替えは排他制御のもとでルートの `current` を置換します。ルートの Artisan で切り替え後の検査に失敗した場合は元の版名に戻します。DB と共有ファイルは復元しません。成功履歴は `share/storage/app/private/releases.log` に記録します。切り替え後に Web 画面と常駐プロセスを確認してください。`queue:restart` は終了通知のため、プロセス管理ツールを使わない場合はワーカーを再起動してください。
 

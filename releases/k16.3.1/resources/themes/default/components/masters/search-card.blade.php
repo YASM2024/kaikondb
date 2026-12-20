@@ -21,6 +21,8 @@
                 />
             </div>
 
+            {{ $extraFilters ?? '' }}
+
             @if ($showStatusFilter)
             <div class="{{ $statusCol }}">
                 <label for="statusFilter" class="form-label">表示条件</label>
