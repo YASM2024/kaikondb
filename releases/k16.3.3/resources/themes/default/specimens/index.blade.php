@@ -84,9 +84,11 @@
                                         <input id="owner" type="text" name="owner" class="form-control" value="" placeholder="例: Private Collection">
                                     </div>
 
-                                    <div class="col-12 col-md-3 d-flex gap-2">
-                                        <button id="searchBtn" class="btn btn-secondary w-100" type="submit">検　　索</button>
-                                        <a id="cancelBtn" class="btn btn-outline-secondary w-100" href="">取り消し</a>
+                                    <div class="col-12 col-md-3 d-flex flex-wrap justify-content-end gap-2">
+                                        <a id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" href="">{{ __('kaikon::messages.ClearButton') }}</a>
+                                        <button id="searchBtn" class="btn btn-primary px-4" type="submit">
+                                          <i class="bi bi-search me-1" aria-hidden="true"></i>{{ __('kaikon::messages.SearchButton') }}
+                                        </button>
                                     </div>
                                 </div>
                             </form>

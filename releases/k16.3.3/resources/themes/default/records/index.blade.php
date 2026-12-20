@@ -77,9 +77,9 @@
             <label class="form-label small fw-semibold" for="keyword">キーワード</label>
             <input id="keyword" name="keyword" type="text" class="form-control" placeholder="和名・学名の一部を入力（例：アゲハ、Papilio）">
           </div>
-          <button id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" type="reset">クリア</button>
+          <button id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" type="reset">{{ __('kaikon::messages.ClearButton') }}</button>
           <button id="searchBtn" class="btn btn-primary px-4" type="submit">
-            <i class="bi bi-search me-1" aria-hidden="true"></i>検索
+            <i class="bi bi-search me-1" aria-hidden="true"></i>{{ __('kaikon::messages.SearchButton') }}
           </button>
         </form>
       </div>

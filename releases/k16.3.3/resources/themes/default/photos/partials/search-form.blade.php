@@ -27,9 +27,11 @@
             </select>
         </div>
 
-        <div class="col-12 col-md-4 d-flex gap-2">
-            <button type="submit" id="searchBtn" class="btn btn-secondary w-100">検索</button>
-            <button type="button" id="cancelBtn" class="btn btn-outline-secondary w-100">クリア</button>
+        <div class="col-12 col-md-4 d-flex flex-wrap justify-content-end gap-2">
+            <button id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" type="button">{{ __('kaikon::messages.ClearButton') }}</button>
+            <button id="searchBtn" class="btn btn-primary px-4" type="submit">
+              <i class="bi bi-search me-1" aria-hidden="true"></i>{{ __('kaikon::messages.SearchButton') }}
+            </button>
         </div>
 
         <div class="col-12">

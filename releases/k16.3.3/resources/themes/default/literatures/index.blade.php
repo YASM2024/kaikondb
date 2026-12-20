@@ -65,11 +65,9 @@
             </div>
           </div>
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <a id="cancelBtn" class="btn btn-outline-secondary px-3" href="">
-              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ __('kaikon::messages.LiteratureReset') }}
-            </a>
+            <a id="cancelBtn" class="btn btn-link text-secondary text-decoration-none" href="">{{ __('kaikon::messages.ClearButton') }}</a>
             <button id="searchBtn" class="btn btn-primary px-4" type="submit">
-              <i class="bi bi-search me-1" aria-hidden="true"></i>{{ __('kaikon::messages.LiteratureSearch') }}
+              <i class="bi bi-search me-1" aria-hidden="true"></i>{{ __('kaikon::messages.SearchButton') }}
             </button>
           </div>
         </form>

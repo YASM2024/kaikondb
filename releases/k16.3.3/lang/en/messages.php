@@ -38,8 +38,8 @@ return [
     'JournalName' => 'Journal Name',
     'VolumeNumber' => 'Volume Number',
     'Page' => 'Page',
-    'LiteratureSearch' => 'Search',
-    'LiteratureReset' => 'Reset',
+    'SearchButton' => 'Search',
+    'ClearButton' => 'Clear',
     'ArticleSearch' => 'Search',
     'ArticleReset' => 'Reset',
 

@@ -58,10 +58,12 @@ class HomeNoticesTest extends TestCase
         \App\Models\ExpandedPage::create(['route_name' => 'second', 'title' => '次の表題',
             'summary' => '概要のみ', 'title_en' => 'Second'] + $base);
         \App\Models\ExpandedPage::create(['route_name' => 'first', 'title' => '最初の表題', 'seq' => 1,
+            'created_at' => '2026-03-05 12:00:00',
             'summary' => '<script>例</script>', 'summary_en' => 'Overview'] + $base);
         \App\Models\ExpandedPage::create(['route_name' => 'urgent', 'notice_category' => 'important', 'title' => '運営からのお願い', 'seq' => 3] + $base);
         \App\Models\ExpandedPage::create(['route_name' => 'maintenance', 'notice_category' => 'system', 'title' => '接続について', 'seq' => 4] + $base);
-        $view()->assertSeeInOrder(['その他', '最初の表題', '<script>例</script>', '次の表題', '概要のみ',
+        $view()->assertSee('datetime="2026-03-05"', false)
+            ->assertSeeInOrder(['その他', '2026年3月5日', '最初の表題', '<script>例</script>', '次の表題', '概要のみ',
             '重要なお知らせ', '運営からのお願い', 'システム情報', '接続について'])
             ->assertDontSee('下書き')->assertDontSee('一般情報')->assertDontSee('本文テスト')
             ->assertSee('href="'.route('expanded_page', 'first').'"', false);

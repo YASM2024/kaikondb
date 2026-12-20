@@ -3,7 +3,7 @@
   $notices = \App\Models\ExpandedPage::where('page_type', 'notice')
       ->where('open', 1)
       ->orderBy('seq')->orderBy('id')
-      ->get(['route_name', 'title', 'title_en', 'summary', 'summary_en', 'notice_category']);
+      ->get(['route_name', 'title', 'title_en', 'summary', 'summary_en', 'notice_category', 'created_at']);
 @endphp
 <style>
   .home-notices {
@@ -24,6 +24,7 @@
   .home-notices .notice-badge { padding: 4px 8px; border-radius: 5px; background: #edf0f2; color: #45515b; font-size: 14px; font-weight: 600; text-align: center; }
   .home-notices .notice-important { background: #b62f32; color: white; }
   .home-notices .notice-system { background: #e6f1fa; color: #205d88; }
+  .home-notices time { margin-inline-end: 0.6rem; color: #53635e; font-size: 14px; white-space: nowrap; }
   .home-notices article h3, .home-notices article p { display: inline; }
   .home-notices article p::before { content: " — "; color: #71817c; }
   .home-notices article + article { border-top: 1px solid #dce3df; }
@@ -50,6 +51,9 @@
     <article>
       <span class="notice-badge notice-{{ $category }}">{{ __('home_notices.'.$category) }}</span>
       <div>
+        @if ($notice->created_at)
+          <time datetime="{{ $notice->created_at->toDateString() }}">{{ $notice->created_at->format($english ? 'M j, Y' : 'Y年n月j日') }}</time>
+        @endif
         <h3><a href="{{ route('expanded_page', ['route_name' => $notice->route_name]) }}">{{ $title }}</a></h3>
         @if (filled($summary))
           <p>{{ $summary }}</p>
