@@ -1,0 +1,229 @@
+{
+  "_Anton-Regular-D-s4rlHi.ttf": {
+    "file": "assets/Anton-Regular-D-s4rlHi.ttf",
+    "src": "_Anton-Regular-D-s4rlHi.ttf"
+  },
+  "_admin-CXVhavGl.js": {
+    "file": "assets/admin-CXVhavGl.js",
+    "src": "_admin-CXVhavGl.js"
+  },
+  "_app_logo-DPWJSsT_.svg": {
+    "file": "assets/app_logo-DPWJSsT_.svg",
+    "src": "_app_logo-DPWJSsT_.svg"
+  },
+  "_bootstrap.bundle.min-BMigOlZR.js": {
+    "file": "assets/bootstrap.bundle.min-BMigOlZR.js",
+    "src": "_bootstrap.bundle.min-BMigOlZR.js"
+  },
+  "_favicon-DzhBznzA.ico": {
+    "file": "assets/favicon-DzhBznzA.ico",
+    "src": "_favicon-DzhBznzA.ico"
+  },
+  "_form-ZfGuSeFk.js": {
+    "file": "assets/form-ZfGuSeFk.js",
+    "name": "form"
+  },
+  "_highlight.min-WzQkU7Mp.js": {
+    "file": "assets/highlight.min-WzQkU7Mp.js",
+    "src": "_highlight.min-WzQkU7Mp.js"
+  },
+  "_history-XUt8RsFu.js": {
+    "file": "assets/history-XUt8RsFu.js",
+    "src": "_history-XUt8RsFu.js"
+  },
+  "_nextPageLoader-zhdVaBpd.js": {
+    "file": "assets/nextPageLoader-zhdVaBpd.js",
+    "src": "_nextPageLoader-zhdVaBpd.js"
+  },
+  "_pagination-BcVvvK1q.js": {
+    "file": "assets/pagination-BcVvvK1q.js",
+    "src": "_pagination-BcVvvK1q.js"
+  },
+  "_paginationMessage-Dq5Zhl3O.js": {
+    "file": "assets/paginationMessage-Dq5Zhl3O.js",
+    "src": "_paginationMessage-Dq5Zhl3O.js"
+  },
+  "_registration-tabs-seYCLxAQ.js": {
+    "file": "assets/registration-tabs-seYCLxAQ.js",
+    "src": "_registration-tabs-seYCLxAQ.js"
+  },
+  "_statistics-DQZhVVEg.js": {
+    "file": "assets/statistics-DQZhVVEg.js",
+    "src": "_statistics-DQZhVVEg.js"
+  },
+  "_utils-BJXMky3_.js": {
+    "file": "assets/utils-BJXMky3_.js",
+    "name": "utils"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DFKb4RPk.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CTpZwmd8.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/admin/users/index.js": {
+    "file": "assets/index-CEcWC4bN.js",
+    "name": "index",
+    "src": "resources/static/js/components/admin/users/index.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/expanded/form.js": {
+    "file": "assets/form-H7DBM1Fm.js",
+    "name": "form",
+    "src": "resources/static/js/components/expanded/form.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/expanded/index.js": {
+    "file": "assets/index-Cf1Orr9_.js",
+    "name": "index",
+    "src": "resources/static/js/components/expanded/index.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/literatures/form.js": {
+    "file": "assets/form-DVefBC83.js",
+    "name": "form",
+    "src": "resources/static/js/components/literatures/form.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/literatures/main.js": {
+    "file": "assets/main-CKSh56CB.js",
+    "name": "main",
+    "src": "resources/static/js/components/literatures/main.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/masters/family.js": {
+    "file": "assets/family-BOO6Bg1I.js",
+    "name": "family",
+    "src": "resources/static/js/components/masters/family.js",
+    "isEntry": true,
+    "imports": [
+      "_utils-BJXMky3_.js"
+    ]
+  },
+  "resources/static/js/components/masters/journal.js": {
+    "file": "assets/journal-D-1U76pR.js",
+    "name": "journal",
+    "src": "resources/static/js/components/masters/journal.js",
+    "isEntry": true,
+    "imports": [
+      "_utils-BJXMky3_.js"
+    ]
+  },
+  "resources/static/js/components/masters/landmark.js": {
+    "file": "assets/landmark-CuPb4RU5.js",
+    "name": "landmark",
+    "src": "resources/static/js/components/masters/landmark.js",
+    "isEntry": true,
+    "imports": [
+      "_utils-BJXMky3_.js"
+    ]
+  },
+  "resources/static/js/components/masters/municipality.js": {
+    "file": "assets/municipality-BlLeKgcK.js",
+    "name": "municipality",
+    "src": "resources/static/js/components/masters/municipality.js",
+    "isEntry": true,
+    "imports": [
+      "_utils-BJXMky3_.js"
+    ]
+  },
+  "resources/static/js/components/masters/species.js": {
+    "file": "assets/species-ByAtSs5x.js",
+    "name": "species",
+    "src": "resources/static/js/components/masters/species.js",
+    "isEntry": true,
+    "imports": [
+      "_utils-BJXMky3_.js"
+    ]
+  },
+  "resources/static/js/components/masters/taxon.js": {
+    "file": "assets/taxon-BAAK5C34.js",
+    "name": "taxon",
+    "src": "resources/static/js/components/masters/taxon.js",
+    "isEntry": true,
+    "imports": [
+      "_utils-BJXMky3_.js"
+    ]
+  },
+  "resources/static/js/components/photos/init.js": {
+    "file": "assets/init-JZrv-8rB.js",
+    "name": "init",
+    "src": "resources/static/js/components/photos/init.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/records/create/edit.js": {
+    "file": "assets/edit-CRj7_8Si.js",
+    "name": "edit",
+    "src": "resources/static/js/components/records/create/edit.js",
+    "isEntry": true,
+    "imports": [
+      "_form-ZfGuSeFk.js"
+    ]
+  },
+  "resources/static/js/components/records/create/main.js": {
+    "file": "assets/main-C2cN3QFS.js",
+    "name": "main",
+    "src": "resources/static/js/components/records/create/main.js",
+    "isEntry": true,
+    "imports": [
+      "_form-ZfGuSeFk.js"
+    ]
+  },
+  "resources/static/js/components/records/main.js": {
+    "file": "assets/main-DX93qL3z.js",
+    "name": "main",
+    "src": "resources/static/js/components/records/main.js",
+    "isEntry": true
+  },
+  "resources/static/js/components/specimen/index.js": {
+    "file": "assets/index-KSCErqm3.js",
+    "name": "index",
+    "src": "resources/static/js/components/specimen/index.js",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/addstyle.css": {
+    "file": "assets/addstyle-D5hb3Wzo.css",
+    "src": "resources/static/themes/default/css/addstyle.css",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/bootstrap.min.css": {
+    "file": "assets/bootstrap-B-IRSjY4.css",
+    "src": "resources/static/themes/default/css/bootstrap.min.css",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/forms.css": {
+    "file": "assets/forms-BidyG2hL.css",
+    "src": "resources/static/themes/default/css/forms.css",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/highlight.css": {
+    "file": "assets/highlight-BVqmBUDw.css",
+    "src": "resources/static/themes/default/css/highlight.css",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/masters.css": {
+    "file": "assets/masters-DDY3ZNx8.css",
+    "src": "resources/static/themes/default/css/masters.css",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/pagination.css": {
+    "file": "assets/pagination-CJbtjl8_.css",
+    "src": "resources/static/themes/default/css/pagination.css",
+    "isEntry": true
+  },
+  "resources/static/themes/default/css/photos.css": {
+    "file": "assets/photos-ClXWz8s5.css",
+    "src": "resources/static/themes/default/css/photos.css",
+    "isEntry": true
+  },
+  "resources/static/themes/simple/css/theme.css": {
+    "file": "assets/theme-BQS9IfsC.css",
+    "src": "resources/static/themes/simple/css/theme.css",
+    "isEntry": true
+  }
+}
