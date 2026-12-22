@@ -85,7 +85,7 @@ composer audit --locked --no-dev
 
 ### 新版の配置と事前確認
 
-Web の公開ルートは `share/public` のみです。`share/.env`、`share/storage` を各版で共有します。
+Web の公開ルートは `share/public` のみです。`share/.env`、`share/storage` を各版で共有します。16.3.5 以降のプロジェクト設定は `share/config/kaikon.php` です。初回は `kaikon.example.php` を同じディレクトリにコピーし、許可IPと表示内容を設定してください。旧版からは表示文言・許可IPと、旧 .env のテーマ、英語名、4分野の表示設定、対象都道府県を引き継ぎます。[16.3.5 の移行手順](../releases/k16.3.5/README.md#アップデート方法)を参照してください。旧版への切り戻し前に旧 .env の該当項目を戻してください。設定変更後は対象版の設定キャッシュを更新してください。
 k16.3.3 以降は初回のみ management/Commands/KaikonUpdate.php と management/Services/ReleaseManager.php を更新してください。以後、vendor と public/build 同梱の版はサーバー側で Composer・npm の実行は不要です。Git から取得する場合は版内で composer install を実行してください。通常の php artisan コマンドは kaikondb 直下で実行します。特定の版を検証する場合はその版のディレクトリで実行します。各サンプルスクリプトの PRJ_PATH は kaikondb 直下を指定します。
 開発時は `php artisan serve --host=127.0.0.1 --port=8000` で起動し、環境設定の変更後は再起動します。
 
@@ -116,13 +116,13 @@ php artisan kaikon:backup --verify
 
 一覧の ID を一つだけ検証する場合は `php artisan kaikon:backup --verify <ID>` の `<ID>` を実際の値に置き換えます。ID を省略すると全件検証します。検証対象がない場合や、1件でも検証に失敗した場合は終了コード 1 です。一覧表示だけでは内容を検証しません。
 
-保存先は非公開の `share/backups/<ID>/` です。初回に生成する **`share/.backup-key` を別の安全な保管先にもコピーしてください**。紛失すると署名検証と環境設定の復号ができません。暗号化対象は `.env` のみです。DB、ユーザーのファイル、鍵にアクセスできるアカウントを OS の権限設定で制限してください。バックアップ本体も別媒体に保管してください。自動削除は行いません。
+保存先は非公開の `share/backups/<ID>/` です。初回に生成する **`share/.backup-key` を別の安全な保管先にもコピーしてください**。紛失すると署名検証と環境設定の復号ができません。`.env` と、存在する場合は `share/config/kaikon.php` を暗号化します。DB、ユーザーのファイル、鍵にアクセスできるアカウントを OS の権限設定で制限してください。バックアップ本体も別媒体に保管してください。自動削除は行いません。
 
 | 対象 | 保存内容と検査 |
 |---|---|
 | SQLite | `VACUUM INTO` で複製し、読み取り専用で整合性、外部キー、各テーブルの行数を検査 |
 | MySQL | MySQL 8 の `mysqldump` で SQL を出力し、テーブル名と1行ずつ出力した INSERT の件数を照合 |
-| 設定と版 | `env.enc` は AES-256-GCM で暗号化し復号を確認。`current` は稼働版名を記録 |
+| 設定と版 | `env.enc` と `kaikon.enc` は AES-256-GCM で暗号化し復号を確認。`current` は稼働版名を記録 |
 | 共有ファイル | `share/public` と `share/storage/app` をコピーし、元のサイズと SHA-256 を照合 |
 
 MySQL では `mysqldump` を PATH に置いてください。Windows の標準インストール先も検索します。テーブル、ビュー、トリガー、ルーチン、イベントの出力権限が必要です。SQL の復元試験は実施しません。
@@ -131,7 +131,7 @@ MySQL では `mysqldump` を PATH に置いてください。Windows の標準�
 
 ## バックアップからの復元
 
-**復元すると、保存後に追加したデータも削除されます。** DB、`share/.env`、`share/public`、`share/storage/app`、ルートの `current` が対象です。ワーカーの PID とハートビートは復元しません。版の選択だけを戻す場合は `kaikon:rollback` を使います。
+**復元すると、保存後に追加したデータも削除されます。** DB、`share/.env`、`share/public`、`share/storage/app`、ルートの `current` が対象です。`kaikon.enc` を含む場合は `share/config/kaikon.php` も復元します。旧バックアップなど、共有設定を含まない場合は現在の設定を維持します。配布用の例やワーカーの PID とハートビートは復元しません。版の選択だけを戻す場合は `kaikon:rollback` を使います。
 
 1. kaikondb 直下で `php artisan kaikon:backup --list` を実行します。`php artisan kaikon:restore --check` で対象を選ぶと上書きせずに検査できます。ID が分かる場合は `php artisan kaikon:restore <ID> --check` を使えます。
 2. 保存時の版、元の鍵、読み書きできる現在の DB、退避用の空き容量を用意します。SQLite は PHP の sqlite3 拡張が必要です。MySQL 8 は mysql と mysqldump、インポート権限、保存時と同じテーブル名の一覧が必要です。共有 DB の接続設定が変わった場合や DB_URL 指定時は処理を中止します。新規環境への移設や壊れた DB の修復には対応していません。

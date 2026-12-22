@@ -8,3 +8,4 @@
 !/.env.example
 /backups/
 /.backup-key
+/config/kaikon.php

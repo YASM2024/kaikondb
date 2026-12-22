@@ -36,6 +36,9 @@ class KaikonRestore extends Command
             $this->info("バックアップ検証 OK: $id");
             $this->line("保存日時: {$target['created_at']}  稼働版: $current → {$target['version']}");
             $this->line('DB: '.$target['database']['driver'].' / '.count($target['database']['tables']).' テーブル');
+            $this->line(isset($target['files']['kaikon.enc'])
+                ? 'share/config/kaikon.php は保存時の内容に復元します。'
+                : '共有設定を含まないため、現在の share/config/kaikon.php を維持します。');
             if ($this->option('check')) {
                 $this->line('事前検査のみ。復元は行っていません。');
 

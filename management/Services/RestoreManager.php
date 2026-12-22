@@ -21,6 +21,7 @@ final class RestoreManager
         $share = $this->backups->share();
         $this->releases->directory($manifest['version']);
         $this->database->checkDestination($manifest['database']);
+        $this->backups->projectConfig();
         if (is_link($share.'/.env') || is_file($share.'/public/hot')) {
             throw new RuntimeException('.env のリンクまたは Vite 開発サーバーの hot ファイルを確認してください。');
         }
@@ -92,7 +93,7 @@ final class RestoreManager
         } catch (Throwable $error) {
             try {
                 $this->backups->verify($safetyId);
-                $this->apply($safety, $this->releases->current(), $databaseStarted, $databaseStarted);
+                $this->apply($safety, $this->releases->current(), $databaseStarted, $databaseStarted, true);
             } catch (Throwable $recovery) {
                 throw new RuntimeException("自動復旧に失敗しました。メンテナンスを維持してください。退避 ID: $safetyId", 0, $recovery);
             }
@@ -100,7 +101,7 @@ final class RestoreManager
         }
     }
 
-    private function apply(array $manifest, string $current, bool &$databaseStarted, bool $restoreDb = true): void
+    private function apply(array $manifest, string $current, bool &$databaseStarted, bool $restoreDb = true, bool $recovering = false): void
     {
         $id = $manifest['id'];
         $share = $this->backups->share();
@@ -110,11 +111,28 @@ final class RestoreManager
         $files = array_filter($manifest['files'], static fn ($path) => str_starts_with($path, 'public/')
             || str_starts_with($path, 'storage/app/'), ARRAY_FILTER_USE_KEY);
         unset($files['storage/app/kaikon/queue-worker.pid'],
-            $files['storage/app/kaikon/queue-worker-heartbeat.txt']);
+            $files['storage/app/kaikon/queue-worker-heartbeat.txt'],
+            $files['storage/app/private/queue/queue-worker-heartbeat.txt']);
         if (! array_key_exists('public/', $files) || ! array_key_exists('storage/app/private/', $files)) {
             throw new RuntimeException('共有ディレクトリの記録が不完全です。');
         }
         $this->syncFiles($source, $files);
+        $config = $this->backups->projectConfig();
+        $configPath = $share.'/config/kaikon.php';
+        if (isset($manifest['files']['kaikon.enc'])) {
+            $saved = $this->backups->savedProjectConfig($id);
+            if ($config !== $saved) {
+                if (! is_dir($share.'/config')) {
+                    mkdir($share.'/config', 0700);
+                }
+                $this->replaceFile($configPath, null, $saved);
+            }
+            $config = $saved;
+        } elseif ($recovering && $config !== null) {
+            // Only automatic recovery may undo a file created by the failed restore.
+            unlink($configPath);
+            $config = null;
+        }
         $plain = $this->backups->environment($id);
         if (file_get_contents($share.'/.env') !== $plain) {
             $this->replaceFile($share.'/.env', null, $plain);
@@ -123,7 +141,8 @@ final class RestoreManager
             $databaseStarted = true;
             $this->database->restore($source, $manifest['database']);
         }
-        if ($files !== $this->backups->sharedFiles() || file_get_contents($share.'/.env') !== $plain) {
+        if ($files !== $this->backups->sharedFiles() || file_get_contents($share.'/.env') !== $plain
+            || $this->backups->projectConfig() !== $config) {
             throw new RuntimeException('復元後の共有ファイルが一致しません。');
         }
         $this->releases->run($release, ['config:clear']);

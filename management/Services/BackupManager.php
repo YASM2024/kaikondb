@@ -53,11 +53,15 @@ final class BackupManager
             }
             $encrypted = $this->cipher($key)->encryptString($plain);
             $this->write($stage.'/env.enc', $encrypted);
+            $config = $this->projectConfig();
+            if ($config !== null) {
+                $this->write($stage.'/kaikon.enc', $this->cipher($key)->encryptString($config));
+            }
             $this->write($stage.'/current', $version."\n");
             $files = $this->inventory($this->share, $stage);
             $database = $this->database->create($stage);
             if ($files !== $this->inventory($this->share) || $plain !== file_get_contents($env)
-                || trim(file_get_contents($current)) !== $version) {
+                || $config !== $this->projectConfig() || trim(file_get_contents($current)) !== $version) {
                 throw new RuntimeException('保存中に共有ファイルまたは稼働版が変わりました。再実行してください。');
             }
             $saved = $this->inventory($stage, null, true);
@@ -109,6 +113,34 @@ final class BackupManager
         return $this->cipher($this->key(false))->decryptString(file_get_contents($this->base.'/'.$id.'/env.enc'));
     }
 
+    public function projectConfig(): ?string
+    {
+        $dir = $this->share.'/config';
+        $path = $dir.'/kaikon.php';
+        clearstatcache(true);
+        if (is_link($dir) || is_link($path) || (file_exists($dir)
+            && (! is_dir($dir) || realpath($dir) !== realpath($this->share).DIRECTORY_SEPARATOR.'config'))) {
+            throw new RuntimeException('共有設定の保存先にリンクや不正なパスは使用できません。');
+        }
+        if (! file_exists($path)) {
+            return null;
+        }
+        if (! is_file($path) || trim($config = file_get_contents($path)) === '') {
+            throw new RuntimeException('share/config/kaikon.php を読み取れないか、空です。');
+        }
+
+        return $config;
+    }
+
+    public function savedProjectConfig(string $id): string
+    {
+        if (! preg_match(self::ID, $id)) {
+            throw new RuntimeException('バックアップ ID が不正です。');
+        }
+
+        return $this->cipher($this->key(false))->decryptString(file_get_contents($this->base.'/'.$id.'/kaikon.enc'));
+    }
+
     public function sharedFiles(): array
     {
         return $this->inventory($this->share);
@@ -131,6 +163,9 @@ final class BackupManager
             throw new RuntimeException('ファイルの欠落、追加、サイズまたは SHA-256 の不一致があります。');
         }
         $this->cipher($key)->decryptString(file_get_contents($dir.'/env.enc'));
+        if (isset($manifest['files']['kaikon.enc'])) {
+            $this->cipher($key)->decryptString(file_get_contents($dir.'/kaikon.enc'));
+        }
         $this->database->verify($dir, $manifest['database']);
 
         return $manifest;

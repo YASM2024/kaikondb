@@ -20,6 +20,9 @@ beforeEach(function () {
     file_put_contents($share.'/public/js/test.js', 'example');
     file_put_contents($share.'/storage/app/private/data.txt', 'sample');
     file_put_contents($share.'/storage/logs/ignore.log', 'ignored');
+    mkdir($share.'/config');
+    file_put_contents($share.'/config/kaikon.php', '<?php return ["name" => "private-marker"];');
+    file_put_contents($share.'/config/kaikon.example.php', 'example');
     $this->share = $share;
     $this->manager = new BackupManager(new BackupDatabase, $share);
     $this->app->instance(BackupManager::class, $this->manager);
@@ -41,6 +44,9 @@ test('backup creates a private verified snapshot and list and verify do not crea
     [$id] = $this->manager->ids();
     $dir = $this->share.'/backups/'.$id;
     expect(file_get_contents($dir.'/env.enc'))->not->toContain('synthetic-marker')
+        ->and(file_get_contents($dir.'/kaikon.enc'))->not->toContain('private-marker')
+        ->and($this->manager->savedProjectConfig($id))->toBe(file_get_contents($this->share.'/config/kaikon.php'))
+        ->and(file_exists($dir.'/config'))->toBeFalse()
         ->and(file_exists($dir.'/.backup-key'))->toBeFalse()
         ->and(file_exists($dir.'/storage/logs'))->toBeFalse()
         ->and(file_exists($dir.'/storage/app/private/release.lock'))->toBeFalse()
@@ -60,6 +66,8 @@ test('invalid backup snapshots fail verification', function (string $path, ?stri
     $replacement === null ? unlink($file) : file_put_contents($file, $replacement);
     $this->artisan('kaikon:backup --verify '.$id)->assertFailed();
 })->with([
+    ['kaikon.enc', 'broken'],
+    ['kaikon.enc', null],
     ['database.sqlite', 'broken'],
     ['manifest.json', '{}'],
     ['manifest.hmac', 'x'],
