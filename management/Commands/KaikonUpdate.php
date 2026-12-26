@@ -4,6 +4,7 @@ namespace Management\Commands;
 
 use Illuminate\Console\Command;
 use Management\Services\ReleaseManager;
+use Management\Services\ReleaseUpdate;
 use RuntimeException;
 use Throwable;
 
@@ -81,16 +82,7 @@ class KaikonUpdate extends Command
 
     private function inspect(ReleaseManager $manager, string $name, array $source): array
     {
-        $report = $manager->check($name, false, ! $this->rollback);
-        $this->showReport($report);
-        if ($report['database'] !== $source['database']) {
-            throw new RuntimeException("$name の DB または APP_KEY が稼働版と一致しません。");
-        }
-        if ($this->rollback && $report['pending']) {
-            throw new RuntimeException('旧版に未適用のマイグレーションがあります。切り戻しを中止します。');
-        }
-
-        return $report;
+        return (new ReleaseUpdate($manager))->inspect($name, $source, $this->rollback, $this->showReport(...));
     }
 
     private function change(ReleaseManager $manager, string $from, string $to): int
@@ -115,34 +107,39 @@ class KaikonUpdate extends Command
         if ($target['pending'] && ! $this->confirm('表示されたマイグレーションを共有 DB に適用しますか？')) {
             return self::SUCCESS;
         }
+        if ($this->rollback) {
+            $this->warn("切り戻し完了後に share/public/build/$from を削除します。");
+        }
         if (! $this->confirm("$from から $to に切り替えますか？")) {
             return self::SUCCESS;
         }
-        $dir = $manager->directory($to);
-        if (! $this->rollback && isset($target['bundle'])) {
-            $manager->run($dir, ['kaikon-app:probe', '--publish='.$target['bundle']]);
-            $this->info('公開ファイルの展開と照合が完了しました。');
-        }
-        $manager->run($dir, ['config:cache']);
-        if ($manager->current() !== $from || $this->inspect($manager, $to, $source)['pending'] !== $target['pending']) {
-            throw new RuntimeException('事前検査から状態が変わりました。再確認してください。');
-        }
-        if ($target['pending']) {
-            $this->warn('以降の失敗時は DB の適用状況を確認してください。');
-            $manager->run($dir, ['migrate', '--force']);
-            if ($this->inspect($manager, $to, $source)['pending']) {
-                throw new RuntimeException('未適用のマイグレーションが残っています。');
-            }
-        }
-        $manager->switchTo($from, $to, $source['database']);
-        $this->info("切り替え完了: $from → $to");
-        try {
-            $manager->run($dir, ['queue:restart']);
-            $this->line('キューワーカーに再起動を通知しました。常駐プロセスの再起動を確認してください。');
-        } catch (Throwable $error) {
+        $restarted = (new ReleaseUpdate($manager))->execute(
+            $from, $to, $source, $target, $this->rollback,
+            function (string $stage) use ($from, $to): void {
+                match ($stage) {
+                    'published' => $this->info('公開ファイルの展開と照合が完了しました。'),
+                    'migrate' => $this->warn('以降の失敗時は DB の適用状況を確認してください。'),
+                    'switched' => $this->info("切り替え完了: $from → $to"),
+                    default => null,
+                };
+            },
+            $this->showReport(...)
+        );
+        if (! $restarted) {
             $this->warn("稼働版は $to です。queue:restart に失敗しました。手動で再起動してください。");
 
             return self::FAILURE;
+        }
+        $this->line('キューワーカーに再起動を通知しました。常駐プロセスの再起動を確認してください。');
+        if ($this->rollback) {
+            try {
+                $manager->removeInactiveBuild($from);
+            } catch (Throwable $error) {
+                $this->error("稼働版は $to です。".$error->getMessage());
+
+                return self::FAILURE;
+            }
+            $this->info("share/public/build/$from を整理しました。");
         }
 
         return self::SUCCESS;

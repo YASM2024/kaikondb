@@ -35,3 +35,4 @@ yarn-error.log
 /management/bootstrap/cache/*.php
 /management/.phpunit.cache/
 /management/auth.json
+/management/web-update/

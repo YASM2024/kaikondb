@@ -36,6 +36,7 @@ if ($argv[1] === 'kaikon:probe') {
 }
 file_put_contents(__DIR__.'/actions', $argv[1]."\n", FILE_APPEND);
 if ($argv[1] === 'migrate') unlink(__DIR__.'/pending');
+if ($argv[1] === 'queue:restart' && is_file(__DIR__.'/fail-restart')) exit(1);
 PHP);
     }
     $this->app->instance(ReleaseManager::class, new ReleaseManager($root));
@@ -72,17 +73,46 @@ test('check lists pending changes without applying them or switching', function 
 });
 
 test('update and rollback run the selected artisan and record history', function () {
+    $build = $this->root.'/share/public/build';
+    foreach (['k16.1', 'k16.2'] as $version) {
+        mkdir("$build/$version/assets", 0777, true);
+        touch("$build/$version/assets/app.js");
+    }
+    $sourceBuild = $this->root.'/releases/k16.2/public/build';
+    mkdir($sourceBuild, 0777, true);
+    touch($sourceBuild.'/distribution.json');
+
     touch($this->root.'/releases/k16.2/pending');
     $update = releaseCommand('update', ['1', 'yes', 'yes', 'yes']);
     $this->assertSame(0, $update->getStatusCode(), $update->getDisplay());
     expect(trim(file_get_contents($this->root.'/current')))->toBe('k16.2')
+        ->and(is_file("$build/k16.1/assets/app.js"))->toBeTrue()
         ->and(file($this->root.'/releases/k16.2/actions', FILE_IGNORE_NEW_LINES))->toBe(['config:cache', 'migrate', 'queue:restart']);
     $rollback = releaseCommand('rollback', ['1', 'yes', 'yes']);
     $this->assertSame(0, $rollback->getStatusCode(), $rollback->getDisplay());
     expect(trim(file_get_contents($this->root.'/current')))->toBe('k16.1')
+        ->and(is_file("$build/k16.1/assets/app.js"))->toBeTrue()
+        ->and(file_exists("$build/k16.2"))->toBeFalse()
+        ->and(is_file($sourceBuild.'/distribution.json'))->toBeTrue()
         ->and(file_get_contents($this->root.'/releases/k16.1/actions'))->not->toContain('migrate')
         ->and(file($this->root.'/share/storage/app/private/releases.log'))->toHaveCount(2);
 });
+
+test('rollback keeps the previous build when a required step fails', function (string $failure, string $current) {
+    file_put_contents($this->root.'/current', "k16.2\n");
+    $build = $this->root.'/share/public/build/k16.2';
+    mkdir($build, 0777, true);
+    touch($build.'/distribution.json');
+    touch($this->root.'/'.$failure);
+
+    $command = releaseCommand('rollback', ['1', 'yes', 'yes']);
+    expect($command->getStatusCode())->toBe(1)
+        ->and(trim(file_get_contents($this->root.'/current')))->toBe($current)
+        ->and(is_file($build.'/distribution.json'))->toBeTrue();
+})->with([
+    'root startup check' => ['fail', 'k16.2'],
+    'queue restart notification' => ['releases/k16.1/fail-restart', 'k16.1'],
+]);
 
 test('cancelling confirmation keeps current unchanged', function () {
     expect(releaseCommand('update', ['1', 'yes', 'no'])->getStatusCode())->toBe(0)

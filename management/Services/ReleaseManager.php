@@ -3,6 +3,7 @@
 namespace Management\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -167,6 +168,31 @@ final class ReleaseManager
             if (is_file($tmp)) {
                 unlink($tmp);
             }
+        }
+    }
+
+    public function removeInactiveBuild(string $name): void
+    {
+        if (! preg_match('/\Ak\d+(?:\.\d+)*\z/', $name) || $this->current() === $name) {
+            throw new RuntimeException('削除対象の公開ビルドの版名が不正です。');
+        }
+
+        $relative = implode(DIRECTORY_SEPARATOR, ['share', 'public', 'build', $name]);
+        $path = $this->root.DIRECTORY_SEPARATOR.$relative;
+        if (! file_exists($path) && ! is_link($path)) {
+            return;
+        }
+
+        $root = realpath($this->root);
+        if ($root === false || realpath($path) !== $root.DIRECTORY_SEPARATOR.$relative
+            || is_link($path) || ! is_dir($path)) {
+            throw new RuntimeException("$name の公開ビルドの削除先が不正です。");
+        }
+
+        File::deleteDirectory($path);
+        clearstatcache(true, $path);
+        if (file_exists($path) || is_link($path)) {
+            throw new RuntimeException("$name の公開ビルドを削除できませんでした。");
         }
     }
 }

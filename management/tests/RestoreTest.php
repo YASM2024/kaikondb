@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\File;
 use Management\Services\BackupDatabase;
 use Management\Services\BackupManager;
 use Management\Services\ReleaseManager;
+use Management\Services\WebUpdateStore;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 
@@ -153,6 +154,101 @@ test('restore stops before writing on failed preconditions', function (string $c
         ->and(DB::table('records')->value('name'))->toBe('new')
         ->and($this->backups->ids())->toHaveCount(1);
 })->with(['maintenance', 'standard-worker', 'worker', 'hot', 'key', 'tamper', 'db', 'release', 'id']);
+
+function inspectWebUpdateFixture(TestCase $test): WebUpdateStore
+{
+    $directory = $test->root.'/web-update';
+    mkdir($directory.'/inbox', 0700, true);
+    mkdir($directory.'/status');
+    touch($directory.'/inbox/request.lock');
+    $store = new WebUpdateStore($directory);
+    app()->instance(WebUpdateStore::class, $store);
+    file_put_contents($test->root.'/current', "k16.1\n");
+    $store->submit(['action' => 'inspect', 'actor' => 1, 'to' => 'k16.2', 'backup' => $test->id]);
+    $test->artisan('kaikon:web-update run')->assertSuccessful();
+    expect($store->state()['status'])->toBe('ready')
+        ->and($store->state()['backup'])->toBe($test->id)
+        ->and(trim(file_get_contents($test->root.'/current')))->toBe('k16.1');
+
+    return $store;
+}
+
+test('approved web update switches with maintenance still active', function () {
+    $store = inspectWebUpdateFixture($this);
+    $store->submit(['action' => 'apply', 'actor' => 1, 'plan' => $store->state()['id'], 'migrate' => false]);
+
+    $this->artisan('kaikon:web-update run')->assertSuccessful();
+    expect($store->state()['status'])->toBe('completed')
+        ->and($store->state()['current'])->toBe('k16.2')
+        ->and(is_file($this->share.'/storage/framework/down'))->toBeTrue()
+        ->and($store->request())->toBe([]);
+});
+
+test('web update requires the same operator and rechecks maintenance', function () {
+    $store = inspectWebUpdateFixture($this);
+    $request = ['action' => 'apply', 'plan' => $store->state()['id'], 'migrate' => false];
+    expect(fn () => $store->submit($request + ['actor' => 2]))->toThrow(RuntimeException::class);
+    $store->submit($request + ['actor' => 1]);
+    unlink($this->share.'/storage/framework/down');
+
+    $this->artisan('kaikon:web-update run')->assertFailed();
+    expect($store->state()['status'])->toBe('failed')
+        ->and($store->state()['stage'])->toBe('maintenance')
+        ->and($store->state()['current'])->toBe('k16.1');
+});
+
+test('web update rejects a changed migration plan before applying it', function () {
+    $store = inspectWebUpdateFixture($this);
+    $store->submit(['action' => 'apply', 'actor' => 1, 'plan' => $store->state()['id'], 'migrate' => false]);
+    file_put_contents($this->root.'/releases/k16.2/artisan', <<<'PHP'
+<?php
+if ($argv[1] === 'kaikon:probe') {
+    echo json_encode(['version' => basename(__DIR__), 'database' => 'fixture', 'pending' => ['add_column']]);
+    exit;
+}
+file_put_contents(__DIR__.'/actions', $argv[1]);
+PHP);
+
+    $this->artisan('kaikon:web-update run')->assertFailed();
+    expect($store->state()['stage'])->toBe('recheck')
+        ->and($store->state()['current'])->toBe('k16.1')
+        ->and(file_exists($this->root.'/releases/k16.2/actions'))->toBeFalse();
+});
+
+test('web update marks a failed migration for manual recovery', function () {
+    file_put_contents($this->root.'/releases/k16.2/artisan', <<<'PHP'
+<?php
+if ($argv[1] === 'kaikon:probe') {
+    echo json_encode(['version' => basename(__DIR__), 'database' => 'fixture', 'pending' => ['add_column']]);
+} elseif ($argv[1] === 'migrate') {
+    exit(1);
+}
+PHP);
+    $store = inspectWebUpdateFixture($this);
+    $store->submit(['action' => 'apply', 'actor' => 1, 'plan' => $store->state()['id'], 'migrate' => true]);
+
+    $this->artisan('kaikon:web-update run')->assertFailed();
+    expect($store->state()['status'])->toBe('recovery_required')
+        ->and($store->state()['stage'])->toBe('migrate')
+        ->and($store->state()['current'])->toBe('k16.1')
+        ->and($store->request())->toBe([]);
+});
+
+test('worker notification failure keeps the switched version and blocks further web updates', function () {
+    $store = inspectWebUpdateFixture($this);
+    $store->submit(['action' => 'apply', 'actor' => 1, 'plan' => $store->state()['id'], 'migrate' => false]);
+    file_put_contents($this->root.'/releases/k16.2/artisan', "\nif (\$argv[1] === 'queue:restart') exit(1);\n", FILE_APPEND);
+
+    $this->artisan('kaikon:web-update run')->assertFailed();
+    expect($store->state()['status'])->toBe('recovery_required')
+        ->and($store->state()['stage'])->toBe('queue_restart')
+        ->and($store->state()['current'])->toBe('k16.2');
+    expect(fn () => $store->submit(['action' => 'inspect', 'actor' => 1]))->toThrow(RuntimeException::class);
+    $this->artisan('kaikon:web-update acknowledge')->expectsConfirmation(
+        '稼働版、DB、公開ファイル、ワーカーの状態を確認し、必要な復旧を完了しましたか？', 'yes'
+    )->assertSuccessful();
+    expect($store->state()['status'])->toBe('acknowledged');
+});
 
 test('failed safety backup prevents overwriting files and the database', function () {
     DB::statement('DROP TABLE migrations');
